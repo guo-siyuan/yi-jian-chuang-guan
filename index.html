@@ -83,14 +83,18 @@
         .arena.ch-3{ background:linear-gradient(180deg,#d3b7ae 0%,#e0c8bf 55%,#b3a184 56%,#c2ae90 100%); }
         .arena.ch-4{ background:linear-gradient(180deg,#bdb4d4 0%,#cec7e2 55%,#a99a8b 56%,#bba996 100%); }
       }
+      .arena-scene{ position:absolute; inset:0; z-index:0; }
+      .arena-scene svg{ width:100%; height:100%; display:block; }
       .arena .stage-name{ position:absolute; top:10px; left:12px; color:#fff; text-shadow:0 1px 4px rgba(0,0,0,.6); font-family:"Noto Serif SC",serif; font-weight:800; font-size:1.05rem; z-index:3; }
       .arena .stage-name small{ display:block; font-family:"Noto Sans SC",sans-serif; font-weight:500; font-size:.72rem; opacity:.85; }
       .fighter{ position:absolute; bottom:34px; width:150px; text-align:center; z-index:2; transition:transform .12s; }
       .fighter.hero{ left:6%; } .fighter.foe{ right:6%; }
       .fighter .fig{ height:150px; display:flex; align-items:flex-end; justify-content:center; }
       .fighter .fig svg{ height:150px; width:auto; max-width:150px; }
+      .fighter .fig img{ height:150px; width:auto; max-width:150px; object-fit:contain; }
       .fighter.foe .fig svg{ height:150px; }
       .fighter.boss .fig svg{ height:185px; max-width:185px; }
+      .fighter.boss .fig img{ height:185px; max-width:185px; }
       .fighter.boss{ width:185px; }
       .fighter .fname{ color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.7); font-weight:700; font-size:.86rem; margin-top:2px; }
       .fighter .ftag{ font-size:.68rem; color:#ffd97a; text-shadow:0 1px 3px rgba(0,0,0,.7); font-weight:700; }
@@ -136,8 +140,8 @@
       .arena.shake-big{ animation:arenaShakeBig .45s ease; }
       @keyframes arenaShake{ 0%,100%{ transform:translate(0,0);} 25%{ transform:translate(-3px,1px);} 55%{ transform:translate(3px,-1px);} 80%{ transform:translate(-2px,0);} }
       @keyframes arenaShakeBig{ 0%,100%{ transform:translate(0,0);} 20%{ transform:translate(-6px,2px);} 45%{ transform:translate(6px,-2px);} 70%{ transform:translate(-4px,1px);} 88%{ transform:translate(3px,0);} }
-      .fighter .fig svg{ animation:idleBob 2.6s ease-in-out infinite; filter:drop-shadow(0 10px 8px rgba(0,0,0,.35)); }
-      .fighter.foe .fig svg{ animation-delay:-1.3s; }
+      .fighter .fig svg, .fighter .fig img{ animation:idleBob 2.6s ease-in-out infinite; filter:drop-shadow(0 10px 8px rgba(0,0,0,.35)); }
+      .fighter.foe .fig svg, .fighter.foe .fig img{ animation-delay:-1.3s; }
       @keyframes idleBob{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-4px);} }
       .fighter::after{ content:""; position:absolute; left:50%; bottom:24px; transform:translateX(-50%); width:62%; height:12px; border-radius:50%; background:rgba(0,0,0,.30); filter:blur(3px); z-index:-1; }
       /* 攻击动作：近战冲刺挥砍 / 远程施法 */
@@ -152,12 +156,12 @@
       @keyframes knockHit{ 0%{ transform:translateX(0);} 25%{ transform:translateX(-15px);} 55%{ transform:translateX(5px);} 100%{ transform:translateX(0);} }
       .fighter.foe.knock{ animation:foeKnockHit .34s ease; }
       @keyframes foeKnockHit{ 0%{ transform:translateX(0);} 25%{ transform:translateX(17px);} 55%{ transform:translateX(-5px);} 100%{ transform:translateX(0);} }
-      .fighter.hurt-flash .fig svg{ animation:hurtFlash .34s ease; }
+      .fighter.hurt-flash .fig svg, .fighter.hurt-flash .fig img{ animation:hurtFlash .34s ease; }
       @keyframes hurtFlash{ 0%{ filter:brightness(2.4) sepia(1) hue-rotate(-48deg) saturate(3.2);} 100%{ filter:drop-shadow(0 10px 8px rgba(0,0,0,.35));} }
       /* 敌人异常状态着色 */
-      .fighter.st-freeze .fig svg{ animation:none; filter:drop-shadow(0 0 12px #7cc7ff) brightness(1.3) saturate(.55); }
-      .fighter.st-burn .fig svg{ filter:drop-shadow(0 0 13px #ff7a2a) brightness(1.14); }
-      .fighter.st-poison .fig svg{ filter:drop-shadow(0 0 11px #7cc45e) brightness(1.06) saturate(1.35); }
+      .fighter.st-freeze .fig svg, .fighter.st-freeze .fig img{ animation:none; filter:drop-shadow(0 0 12px #7cc7ff) brightness(1.3) saturate(.55); }
+      .fighter.st-burn .fig svg, .fighter.st-burn .fig img{ filter:drop-shadow(0 0 13px #ff7a2a) brightness(1.14); }
+      .fighter.st-poison .fig svg, .fighter.st-poison .fig img{ filter:drop-shadow(0 0 11px #7cc45e) brightness(1.06) saturate(1.35); }
       /* 特效层 */
       .fx-layer{ position:absolute; inset:0; z-index:6; pointer-events:none; overflow:hidden; }
       .fx-slash{ position:absolute; width:124px; height:124px; margin:-62px 0 0 -62px; animation:slashIn .30s ease-out forwards; }
@@ -192,7 +196,7 @@
       .skill-btn:not(:disabled){ border-color:var(--gold2); font-weight:800; box-shadow:0 0 0 1px var(--gold2) inset, 0 0 14px color-mix(in srgb, var(--gold2) 42%, transparent); animation:skillReady 1.4s ease-in-out infinite; }
       @keyframes skillReady{ 0%,100%{ filter:brightness(1);} 50%{ filter:brightness(1.14);} }
       .weapon-view{ border-color:color-mix(in srgb, var(--gold2) 45%, var(--line)); box-shadow:inset 0 0 24px color-mix(in srgb, var(--gold2) 10%, transparent), var(--shadow); }
-      .weapon-view > svg{ animation:weaponFloat 3.2s ease-in-out infinite; }
+      .weapon-view > svg, .weapon-view > img{ animation:weaponFloat 3.2s ease-in-out infinite; }
       @keyframes weaponFloat{ 0%,100%{ transform:translateY(0) rotate(-1deg);} 50%{ transform:translateY(-5px) rotate(1deg);} }
       .bar > i, .meter > i{ box-shadow:inset 0 2px 3px rgba(255,255,255,.35); }
 
@@ -210,6 +214,7 @@
       .hero-head{ display:flex; gap:12px; align-items:center; }
       .hero-head .figbox{ width:76px; height:88px; flex:0 0 auto; display:flex; align-items:flex-end; justify-content:center; background:var(--panel2); border:1px solid var(--line); border-radius:9px; overflow:hidden; }
       .hero-head .figbox svg{ height:84px; }
+      .hero-head .figbox img{ width:100%; height:100%; object-fit:cover; object-position:top center; }
       .meter{ height:12px; border-radius:6px; background:color-mix(in srgb, var(--line) 60%, transparent); overflow:hidden; }
       .meter > i{ display:block; height:100%; transition:width .3s; }
       .meter.hp > i{ background:#d84b3a; } .meter.exp > i{ background:var(--gold2); }
@@ -222,6 +227,7 @@
       .weapon-stage{ display:flex; gap:14px; align-items:flex-start; }
       .weapon-view{ flex:0 0 118px; width:118px; height:150px; display:flex; align-items:center; justify-content:center; background:radial-gradient(ellipse at 50% 62%, color-mix(in srgb, var(--gold2) 16%, transparent), transparent 70%), var(--panel2); border:1px solid var(--line); border-radius:10px; position:relative; overflow:hidden; }
       .weapon-view svg{ height:132px; width:auto; }
+      .weapon-view img{ height:132px; width:auto; max-width:112px; object-fit:contain; }
       .weapon-info{ flex:1 1 auto; min-width:0; }
       .wname{ font-family:"Noto Serif SC",serif; font-weight:900; font-size:1.18rem; line-height:1.3; }
       .wmeta{ display:flex; flex-wrap:wrap; gap:5px; margin:5px 0; }
@@ -262,6 +268,7 @@
       .vs-card{ border:1px solid var(--line); border-radius:10px; padding:10px; background:var(--panel2); font-size:.85rem; }
       .vs-card .wv{ height:96px; display:flex; align-items:center; justify-content:center; }
       .vs-card .wv svg{ height:92px; }
+      .vs-card .wv img{ height:92px; width:auto; max-width:100%; object-fit:contain; }
       .vs-mid{ align-self:center; font-family:"Noto Serif SC",serif; font-weight:900; color:var(--ink2); }
       .diff-up{ color:var(--good); font-weight:800; } .diff-dn{ color:var(--red); font-weight:800; }
       .loot-btns{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
@@ -282,6 +289,26 @@
       .save-status{ font-size:.85rem; margin-top:8px; min-height:1.3em; }
       .save-status.ok{ color:var(--good); font-weight:700; }
       .save-status.err{ color:var(--red); font-weight:700; }
+      /* 潜力点 / 商店 / 宝宝 / 合成 */
+      .alloc-row{ display:flex; align-items:center; gap:8px; border:1px solid var(--line); border-radius:9px; padding:7px 10px; margin-top:7px; background:var(--panel2); font-size:.88rem; }
+      .alloc-row .an{ flex:1 1 auto; } .alloc-row .an small{ color:var(--ink2); display:block; font-size:.74rem; }
+      .alloc-row button{ min-height:34px; width:38px; padding:0; font-size:1.05rem; font-weight:800; }
+      .alloc-row .av{ min-width:30px; text-align:center; font-weight:800; }
+      .shop-item{ display:flex; align-items:center; gap:10px; border:1px solid var(--line); border-radius:9px; padding:9px 11px; margin-top:8px; background:var(--panel2); font-size:.9rem; }
+      .shop-item .si{ flex:1 1 auto; } .shop-item .si small{ color:var(--ink2); display:block; font-size:.76rem; }
+      .shop-item .price{ font-weight:800; color:var(--gold); white-space:nowrap; }
+      .masthead{ text-align:center; padding:8px 0 2px; }
+      .mast-title{ font-size:1.25rem; font-weight:900; letter-spacing:.08em; }
+      .mast-by{ display:block; font-size:.7rem; color:var(--ink2); letter-spacing:.28em; margin-top:1px; }
+      .foot-by{ text-align:center; color:var(--ink2); font-size:.72rem; letter-spacing:.22em; margin-top:26px; }
+      .pet-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(128px,1fr)); gap:9px; margin-top:9px; }
+      .pet-cell{ border:1px solid var(--line); border-radius:11px; background:var(--panel2); padding:10px 7px; text-align:center; font-size:.82rem; }
+      .pet-cell .pv{ height:76px; display:flex; align-items:center; justify-content:center; }
+      .pet-cell .pv svg{ height:72px; }
+      .pet-cell .pv img{ height:72px; width:auto; max-width:100%; object-fit:contain; }
+      .pet-cell.locked{ opacity:.5; filter:grayscale(.6); }
+      .pet-cell.active-pet{ border-color:var(--gold); box-shadow:0 0 0 1px var(--gold) inset, 0 0 12px color-mix(in srgb, var(--gold) 35%, transparent); }
+      .stars{ color:var(--gold2); font-size:.8rem; letter-spacing:1px; }
       /* 武器等级 / 图鉴 / 极品推荐 */
       .wlv-badge{ display:inline-block; background:var(--ink); color:var(--bg); border-radius:6px; padding:1px 8px; font-size:.78rem; font-weight:800; vertical-align:2px; }
       .wlv-badge.hi{ background:var(--gold); color:#fff; }
@@ -294,6 +321,7 @@
       .codex-cell{ border:1px solid var(--line); border-radius:10px; background:var(--panel2); padding:8px 6px; text-align:center; font-size:.8rem; }
       .codex-cell .cv{ height:74px; display:flex; align-items:center; justify-content:center; }
       .codex-cell .cv svg{ height:70px; }
+      .codex-cell .cv img{ height:70px; width:auto; max-width:100%; object-fit:contain; }
       .codex-cell.locked{ opacity:.48; filter:grayscale(.7); }
       .codex-cell .seen{ font-size:.7rem; font-weight:800; color:var(--good); }
       .codex-cell .unseen{ font-size:.7rem; color:var(--ink2); }
@@ -324,13 +352,40 @@
       .glow-pulse{ animation:glowPulse 1.6s ease-in-out infinite; }
       @keyframes glowPulse{ 0%,100%{ filter:brightness(1);} 50%{ filter:brightness(1.22);} }
       @media (prefers-reduced-motion: reduce){ .floater{ animation-duration:.01s; } .glow-pulse{ animation:none; }
-        .fighter .fig svg, .weapon-view > svg, .skill-btn:not(:disabled){ animation:none; }
+        .fighter .fig svg, .fighter .fig img, .weapon-view > svg, .weapon-view > img, .skill-btn:not(:disabled){ animation:none; }
         .arena.shake, .arena.shake-big, .fighter.melee-atk, .fighter.cast-atk, .fighter.knock, .fighter.hurt-flash .fig svg{ animation:none; }
         .fx-slash, .fx-particle, .fx-ring, .fx-groundring, .fx-beam, .fx-proj, .fx-orb, .fx-bubble, .fx-shard{ animation-duration:.01s; } }
+      /* ===== 3D 立绘：背景层 / 宝宝上场 / 人物武器栏 ===== */
+      .arena-scene img{ width:100%; height:100%; object-fit:cover; display:block; }
+      /* ===== 透明立绘融合：人物 / 怪物 / Boss / 宝宝直接叠在场景与页面上，无卡片底、无方块底、无描边框 ===== */
+      .fighter{ background:transparent; border:none; box-shadow:none; }
+      .fighter .fig{ background:transparent; border:none; }
+      .fighter .fig img{ background:transparent; border:none; outline:none; }
+      .hero-head #hero-portrait{ background:transparent; border:none; box-shadow:none; overflow:visible; }
+      .hero-head #hero-portrait img{ width:auto; height:88px; max-width:76px; object-fit:contain; object-position:bottom center; filter:drop-shadow(0 6px 6px rgba(0,0,0,.22)); }
+      .pet-cell{ background:transparent; }
+      .pet-cell .pv{ background:transparent; }
+      .pet-cell .pv img{ background:transparent; filter:drop-shadow(0 5px 5px rgba(0,0,0,.20)); }
+      #codex-monsters .codex-cell{ background:transparent; border-color:transparent; }
+      #codex-monsters .codex-cell .cv{ background:transparent; }
+      #codex-monsters .codex-cell .cv img{ background:transparent; filter:drop-shadow(0 5px 5px rgba(0,0,0,.20)); }
+      .fighter.pet{ width:82px; bottom:10px; left:2.5%; z-index:3; }
+      .fighter.pet .fig{ height:82px; }
+      .fighter.pet .fig img{ height:82px; width:auto; max-width:82px; }
+      .fighter.pet .fname{ font-size:.66rem; }
+      .fighter.pet::after{ bottom:0; }
+      .hero-wchip{ position:absolute; right:-12px; bottom:96px; width:44px; height:44px; border:none; background:transparent; display:flex; align-items:center; justify-content:center; z-index:4; }
+      .hero-wchip img{ height:36px; width:auto; max-width:38px; object-fit:contain; filter:drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
+      .hero-head .figbox.wslot img{ width:auto; height:78px; max-width:64px; object-fit:contain; }
+      /* 宝石背包：筛选与总览 */
+      .gem-controls{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; align-items:center; }
+      .gem-controls select{ font:inherit; font-size:.88rem; padding:.42rem .5rem; border-radius:8px; border:1px solid var(--line); background:var(--panel2); color:var(--ink); }
+      .gem-cnt{ font-weight:800; color:var(--gold); white-space:nowrap; }
     </style>
   </head>
   <body>
     <div class="wrap">
+      <div class="masthead"><span class="mast-title serif">一剑闯关</span><span class="mast-by">Gsi制作</span></div>
       <div class="topbar">
         <div class="topbar-in">
           <span class="lv-badge" id="tb-level">Lv.1</span>
@@ -350,18 +405,26 @@
         <button class="tab-btn" data-tab="weapon">武器</button>
         <button class="tab-btn" data-tab="codex">图鉴</button>
         <button class="tab-btn" data-tab="bag">背包</button>
+        <button class="tab-btn" data-tab="shop">商店</button>
+        <button class="tab-btn" data-tab="pet">宝宝</button>
       </nav>
 
       <div class="grid">
         <section class="card panel active" id="panel-battle">
           <div class="arena" id="arena">
+            <div class="arena-scene" id="arena-scene"></div>
             <div class="stage-name" id="arena-stage">第 1 关<small>灰烬村外</small></div>
             <div class="progress-pips"><span id="pip-label">进度</span><div class="pips" id="pips"></div></div>
+            <div class="fighter pet" id="pet-fig" style="display:none">
+              <div class="fig" id="pet-fig-in"></div>
+              <div class="fname" id="pet-fig-name"></div>
+            </div>
             <div class="fighter hero" id="hero-fig">
               <div class="fig" id="hero-fig-in"></div>
               <div class="bar hp"><i id="hero-hpbar" style="width:100%"></i></div>
               <div class="bar-txt" id="hero-hptxt"></div>
               <div class="fname">沈砚</div>
+              <div class="hero-wchip" id="hero-wchip" title="当前装备的武器"></div>
             </div>
             <div class="fighter foe" id="foe-fig">
               <div class="fig" id="foe-fig-in"></div>
@@ -411,6 +474,10 @@
             <h2>沈砚 <span class="sub">满级 100 级</span></h2>
             <div class="hero-head">
               <div class="figbox" id="hero-portrait"></div>
+              <div style="text-align:center">
+                <div class="figbox wslot" id="hero-wslot" style="width:70px" title="当前装备的武器"></div>
+                <div style="font-size:.66rem; color:var(--ink2); margin-top:2px">当前武器</div>
+              </div>
               <div style="flex:1 1 auto; min-width:0">
                 <div class="meter-row"><span>生命</span><span id="hp-txt"></span></div>
                 <div class="meter hp"><i id="hp-bar" style="width:100%"></i></div>
@@ -421,9 +488,13 @@
             <div class="stat-grid">
               <div>攻击 <b id="st-atk">0</b></div>
               <div>暴击率 <b id="st-crit">0%</b></div>
+              <div>防御 <b id="st-def">0</b></div>
               <div>已通关 <b id="st-clear">0 关</b></div>
               <div>击杀 <b id="st-kills">0</b></div>
             </div>
+            <div style="margin-top:14px; font-weight:700; font-size:.92rem">潜力点 <span style="color:var(--ink2); font-weight:500; font-size:.78rem">每升 1 级 +5 点，点 + / − 自行分配，立即生效并计入战力；防御每点抵挡 2 点伤害</span></div>
+            <div style="margin-top:6px; font-size:.9rem">剩余潜力点：<b id="pot-left" style="color:var(--gold); font-size:1.05rem">0</b></div>
+            <div id="alloc-list"></div>
             <div class="resonance" id="resonance"></div>
             <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center">
               <button id="btn-reroll">随机切换属性</button>
@@ -454,21 +525,42 @@
             </div>
             <div style="margin-top:26px; font-weight:700; font-size:.9rem">宝石镶嵌 <span style="color:var(--ink2); font-weight:500; font-size:.78rem">孔数由武器品质决定，宝石等级越高加成越高</span></div>
             <div class="sockets" id="sockets"></div>
+            <div style="margin-top:30px; font-weight:700; font-size:.9rem">技能宝石 <span style="color:var(--ink2); font-weight:500; font-size:.78rem">超稀有：Boss 掉落（普通 Boss 3% · 深渊 Boss 5%），镶嵌后战斗中按自身冷却自动释放附加技能</span></div>
+            <div id="sg-socket" style="margin-top:8px"></div>
+            <div id="sg-bag"></div>
         </section>
 
         <section class="card panel" id="panel-bag">
-            <h2>武器包裹 <span class="sub">掉落时自动和当前装备对比：属性更好的留在这里，不如当前装备的直接熔炼成金币</span></h2>
+            <h2>武器包裹 <span class="sub">掉落时只比「强化前的基础攻击」：高于当前装备基础攻击的留在这里，不高于的直接熔炼成金币</span></h2>
             <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap">
-              <button class="danger" id="btn-smelt-all">一键分解全部</button>
+              <button class="danger" id="btn-smelt-all">智能分解（只分解不如当前装备的）</button>
               <span class="enh-info" id="bag-info"></span>
             </div>
             <div id="weapon-bag-list"></div>
-            <h2 style="margin-top:22px">宝石背包 <span class="sub">打怪、Boss 与等级奖励掉落，点「镶嵌」装到当前武器上</span></h2>
+            <h2 style="margin-top:22px">宝石背包 <span class="sub">同种同级自动堆叠显示数量；点「详情」看加成、来源与合成路径，点「镶嵌」直接装进当前武器空孔</span></h2>
+            <div class="save-note" id="gem-overview"></div>
+            <div class="gem-controls">
+              <select id="gem-f-tier" aria-label="按等级筛选宝石">
+                <option value="0">全部等级</option><option value="1">Ⅰ阶</option><option value="2">Ⅱ阶</option><option value="3">Ⅲ阶</option><option value="4">Ⅳ阶</option><option value="5">Ⅴ阶</option><option value="6">Ⅵ阶</option><option value="7">Ⅶ阶</option><option value="8">Ⅷ阶</option><option value="9">Ⅸ阶</option><option value="10">Ⅹ阶</option>
+              </select>
+              <select id="gem-f-el" aria-label="按类型筛选宝石">
+                <option value="all">全部类型</option><option value="fire">火</option><option value="ice">冰</option><option value="light">光</option><option value="poison">毒</option><option value="none">无属性</option>
+              </select>
+              <select id="gem-f-sort" aria-label="宝石排序">
+                <option value="tier">按等级排序</option><option value="count">按数量排序</option><option value="atk">按攻击排序</option>
+              </select>
+              <button id="btn-gem-unload">一键卸下武器宝石</button>
+            </div>
             <div id="gem-list"></div>
+            <h2 style="margin-top:22px">宝石合成 <span class="sub">10 颗同级宝石 + 金币（100 × 目标等级）合成 1 颗高一级宝石，最高 10 级；失败则 10 颗宝石与金币全部消耗</span></h2>
+            <div class="save-note">成功率：合 2 级 90% · 3 级 85% · 4 级 80% · 5 级 70% · 6 级 60% · 7 级 50% · 8 级 40% · 9 级 30% · 10 级 25%。同级宝石不限属性，结果宝石继承所用第一颗宝石的属性。</div>
+            <div id="gem-synth"></div>
             <h2 style="margin-top:22px">材料与补给</h2>
             <div class="mat-row">
               <span class="mat">强化石 <b id="mat-stones">0</b><br /><small style="color:var(--ink2)">强化武器、熔炼武器可得</small></span>
               <span class="mat">换灵石 <b id="mat-swap">0</b><br /><small style="color:var(--ink2)">Boss 掉落，10 级后换属性用</small></span>
+              <span class="mat">兽魂石 <b id="mat-soul">0</b><br /><small style="color:var(--ink2)">Boss 掉落，宝宝满级后突破用</small></span>
+              <span class="mat">灵兽口粮 <b id="mat-petfood">0</b><br /><small style="color:var(--ink2)">商店购买（100 金币），喂宝宝 +100 经验</small></span>
             </div>
             <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap">
               <button id="btn-buy-potion">购买药水（50 金币）</button>
@@ -476,7 +568,7 @@
             </div>
             <div class="save-box">
               <h2 style="margin-top:0">存档码 <span class="sub">不用登录，靠一串码存取全部进度</span></h2>
-              <div class="save-note">点「导出存档」生成存档码，复制下来自己保存好（比如存到微信收藏里）。换设备、换浏览器或刷新页面后，回来点「导入存档」，把码粘贴进来就能恢复：人物等级与属性、当前武器（武器等级 / 强化 / 镶嵌宝石）、武器包裹、金币、强化石、换灵石、宝石背包、关卡进度和图鉴收集都在里面。</div>
+              <div class="save-note">点「导出存档」生成存档码，复制下来自己保存好（比如存到微信收藏里）。换设备、换浏览器或刷新页面后，回来点「导入存档」，把码粘贴进来就能恢复：人物等级与属性、当前武器（武器等级 / 强化 / 镶嵌宝石）、武器包裹、金币、强化石、换灵石、宝石背包、关卡进度、图鉴收集、宝宝的等级 / 经验 / 星级 / 突破、兽魂石与灵兽口粮都在里面。</div>
               <textarea id="save-code" placeholder="点「导出存档」后，存档码会出现在这里；导入时把存档码粘贴到这里，再点「导入存档」。" spellcheck="false"></textarea>
               <div class="save-btns">
                 <button class="primary" id="btn-export-save">导出存档</button>
@@ -486,7 +578,12 @@
               <div class="save-status" id="save-status" aria-live="polite"></div>
             </div>
             <ul class="howto" style="margin:12px 0 0; padding-left:18px">
-              <li>打怪掉落的武器会自动和当前装备对比：属性更好的留进上方武器包裹（点「换上」即可装备，旧武器会放回包裹），不如当前装备的直接熔炼成金币，不用再手动抉择；包裹攒多了可用「一键分解全部」一次清掉换金币。</li>
+              <li>打怪掉落的武器只比「强化前的基础攻击」：基础攻击高于当前装备的留进上方武器包裹（点「换上」即可装备，旧武器会放回包裹），不高于的直接熔炼成金币；「智能分解」也只分解包裹里基础攻击不高于当前装备的武器，更好的会保留并汇总报告。换上新武器时，旧武器上的宝石会自动转移到新武器（按原顺序装入空孔，装不下的退回宝石背包），强化等级不继承——新武器保持自己的强化等级。</li>
+              <li>宝石合成：10 颗同级宝石 + 金币（100 × 目标等级）合成高一级宝石（最高 10 级），成功率随等级下降（90% → 25%），失败材料与金币全损；技能宝石为超稀有掉落（Boss 3% · 深渊 Boss 5%）。宝石背包可按等级 / 类型筛选、按等级 / 数量 / 攻击排序，点宝石看详情，也可一键把能合的全部合完。</li>
+              <li>商店全部用金币结算：换灵石（300/颗）、强化石（50/颗）、灵兽口粮（100/个）、普通宝石（Ⅰ–Ⅴ阶，100 金币起、每阶 ×3，可选属性）；强化时强化石不足会自动用金币补买。宝宝礼盒 500 金币/个，3% 开出宝宝。技能宝石不出售，只能打 Boss 掉。</li>
+              <li>宝宝成长：出战宝宝站在沈砚身旁一起战斗，人物每次攻击后按自身攻击力追加一击，每 3 回合自动放专属技能（只输出、不承伤）；战斗胜利时出战宝宝分得人物一半经验升级（每级攻击 +5，上限为人物等级）；喂灵兽口粮 +100 经验；满级后用 Boss 掉的兽魂石突破（上限 +10、专属技能伤害翻倍）；重复开出升星，每星 +5% 同属性伤害加成。</li>
+              <li>第 8 关起与无尽深渊中挂机：连续胜利会叠加难度，每胜一场怪物生命与攻击 +3%（可叠加），手动战斗或战败后清零。</li>
+              <li>每升 1 级得 5 点潜力点，在人物页分配到攻击（+3/点）、生命（+15/点）、暴击（+0.3%/点）、防御（+2/点）。</li>
               <li>挂机模式（战斗页开启）：自动开战、自动攻击与放技能、低血量自动喝药、战败自动重来、通关自动前往下一关，掉落按上面的规则自动处理，放着就能刷。</li>
               <li>史诗及以上武器自带随机技能；武器属性与人物属性一致时触发「共鸣」：伤害 +25%，技能效果 +50%。</li>
               <li>Boss 必掉武器 + 必出稀有材料：换灵石 ×1、强化石一包、高阶宝石 ×1，每次都有。</li>
@@ -494,6 +591,26 @@
               <li>属性在 10 级前可免费随机切换；10 级后锁定，需 3 颗换灵石才能更换。</li>
               <li>每升 10 级有等级奖励：随机宝石 + 换灵石 + 金币。</li>
             </ul>
+        </section>
+
+        <section class="card panel" id="panel-shop">
+          <h2>商店 <span class="sub">全部用金币购买，价格写在每件商品上</span></h2>
+          <div id="shop-list"></div>
+          <h2 style="margin-top:22px">宝石商店 <span class="sub">普通宝石 Ⅰ–Ⅴ阶，按阶定价、每阶 ×3，可选属性购买，买完直接进宝石背包；技能宝石不出售，仍只靠 Boss 掉落保持稀有</span></h2>
+          <div id="gem-shop"></div>
+          <div class="save-note" style="margin-top:12px">强化小贴士：强化武器时如果强化石不够，会自动按 <b>50 金币/颗</b> 补买缺少的数量（日志会写明花费）；金币也不够时强化失败并提示。</div>
+        </section>
+
+        <section class="card panel" id="panel-pet">
+          <h2>宝宝 <span class="sub">一次只能携带一只出战；出战宝宝会站在沈砚身旁一起战斗，靠战斗经验、喂食、升星与突破成长</span></h2>
+          <div class="shop-item">
+            <div class="si"><b>宝宝礼盒</b><small>开盒 3% 概率开出宝宝（共 4 只：冰 / 火 / 光 / 毒，均等概率，每只 0.75%）；没开出也不亏，返 30 金币安慰奖。重复开出同一只：可二选一——给它升 1 星（最高 5 星）或换 300 金币。</small></div>
+            <span class="price">500 金币/个</span>
+            <button class="primary" id="btn-pet-box">购买并开启</button>
+          </div>
+          <div class="save-note">宝宝参战：人物每次攻击后，宝宝按自身攻击力追加一击，每 3 回合自动放一次专属技能；宝宝只输出、不承伤。战斗胜利时出战宝宝分得人物一半经验（每级攻击 +5，等级上限 = 人物等级；满级后用兽魂石突破，上限 +10 且技能伤害翻倍）。另有同属性加成（出战且属性与人物相同时生效）：对应属性伤害 +30%（每多 1 星额外 +5%，5 星共 +50%），技能效果 +50%。</div>
+          <div class="save-note" id="pet-res"></div>
+          <div class="pet-grid" id="pet-grid"></div>
         </section>
 
         <section class="card panel" id="panel-codex">
@@ -509,10 +626,15 @@
           <div class="codex-grid" id="codex-types"></div>
           <div style="font-weight:800; margin-top:16px">技能图鉴 <span style="color:var(--ink2); font-weight:500; font-size:.78rem">史诗及以上武器随机自带，同属性共鸣时效果 +50%</span></div>
           <div id="codex-skills"></div>
+          <div style="font-weight:800; margin-top:16px">技能宝石图鉴 <span style="color:var(--ink2); font-weight:500; font-size:.78rem">超稀有：普通 Boss 3% · 深渊 Boss 5% 掉落，镶嵌后按自身冷却自动释放</span></div>
+          <div id="codex-skillgems"></div>
+          <div style="font-weight:800; margin-top:16px">怪物与 Boss 图鉴 <span style="color:var(--ink2); font-weight:500; font-size:.78rem">Boss 按关卡分四档，越往后越强</span></div>
+          <div class="codex-grid" id="codex-monsters" style="grid-template-columns:repeat(auto-fill,minmax(118px,1fr))"></div>
           <div style="font-weight:800; margin-top:16px">已见装备一览 <span style="color:var(--ink2); font-weight:500; font-size:.78rem">按品质统计你见过的组合数</span></div>
           <div id="codex-seen"></div>
         </section>
       </div>
+      <div class="foot-by">Gsi制作</div>
     </div>
 
     <!-- 剧情弹窗 -->
@@ -550,12 +672,36 @@
       </div>
     </div>
 
+    <!-- 宝宝重复开出：二选一弹窗 -->
+    <div class="overlay" id="petdup-overlay">
+      <div class="modal" style="max-width:440px">
+        <h3>又开出同一只宝宝！</h3>
+        <div id="petdup-text" style="line-height:1.7"></div>
+        <div class="loot-btns">
+          <button class="primary" id="petdup-star">给它升 1 星<small>每星额外 +5% 属性伤害</small></button>
+          <button id="petdup-gold">换 300 金币<small>宝宝星级不变</small></button>
+        </div>
+      </div>
+    </div>
+
     <!-- 通用提示弹窗 -->
     <div class="overlay" id="msg-overlay">
       <div class="modal" style="max-width:440px">
         <h3 id="msg-title">提示</h3>
         <div id="msg-text" style="line-height:1.7"></div>
         <div style="margin-top:16px; text-align:right"><button class="primary" id="msg-ok">知道了</button></div>
+      </div>
+    </div>
+
+    <!-- 宝石详情弹窗 -->
+    <div class="overlay" id="gem-overlay">
+      <div class="modal" style="max-width:440px">
+        <h3 id="gem-d-title">宝石详情</h3>
+        <div id="gem-d-body" style="line-height:1.75"></div>
+        <div style="margin-top:16px; display:flex; gap:8px; justify-content:flex-end">
+          <button id="gem-d-close">关闭</button>
+          <button class="primary" id="gem-d-socket">镶嵌一颗（取攻击最高）</button>
+        </div>
       </div>
     </div>
 
@@ -605,6 +751,29 @@ var SKILLS = [
   { key:"drain", el:"any",    name:"噬血狂宴", cd:11, desc:"造成 190% 伤害，并吸取伤害 60% 的生命" },
   { key:"crush", el:"any",    name:"破军一击", cd:12, desc:"蓄力重击，造成 320% 伤害" }
 ];
+var SKILL_GEMS = [
+  { key:"sg_flame", el:"fire",   name:"烈焰斩",   mult:2.0, cd:6,  fx:"flame", desc:"造成 200% 伤害，并点燃敌人（每秒 30% 伤害，持续 3 秒）" },
+  { key:"sg_frost", el:"ice",    name:"寒霜新星", mult:1.8, cd:8,  fx:"frost", desc:"造成 180% 伤害，并冻结敌人 2 秒" },
+  { key:"sg_thunder", el:"light", name:"雷霆万钧", mult:2.8, cd:9,  fx:"crush", desc:"召唤天雷，造成 280% 伤害" },
+  { key:"sg_venom", el:"poison", name:"剧毒蔓延", mult:1.5, cd:7,  fx:"venom", desc:"造成 150% 伤害，并使敌人中毒（每秒 40% 伤害，持续 4 秒）" },
+  { key:"sg_holy",  el:"light",  name:"圣光审判", mult:2.0, cd:10, fx:"holy",  desc:"造成 200% 伤害，并回复自身 15% 生命" }
+];
+function skillGemDef(key){ for (var i = 0; i < SKILL_GEMS.length; i++) if (SKILL_GEMS[i].key === key) return SKILL_GEMS[i]; return null; }
+var SYNTH_RATES = { 2:90, 3:85, 4:80, 5:70, 6:60, 7:50, 8:40, 9:30, 10:25 };
+var GEM_TIER_NAMES = ["Ⅰ","Ⅱ","Ⅲ","Ⅳ","Ⅴ","Ⅵ","Ⅶ","Ⅷ","Ⅸ","Ⅹ"];
+var PETS = {
+  ice:    { el:"ice",    name:"冰灵·小冰狼" },
+  fire:   { el:"fire",   name:"火灵·小火狐" },
+  light:  { el:"light",  name:"光灵·小金鸟" },
+  poison: { el:"poison", name:"毒灵·小绿蛙" }
+};
+var PET_SKILLS = {
+  fire:   { name:"烈焰爪" },
+  ice:    { name:"寒霜吐息" },
+  light:  { name:"圣光羽" },
+  poison: { name:"毒液喷吐" }
+};
+var PET_KEYS = ["ice","fire","light","poison"];
 var MONSTER_KINDS = ["slime","wolf","skeleton","bat","golem","imp"];
 var STAGES = [
   { name:"灰烬村外", ch:1, mons:["灰烬野狼","蚀气史莱姆","游荡残骸"], boss:"灰烬狼王", mk:"wolf",
@@ -716,6 +885,11 @@ function rarityWeights(prog, bossDrop){
     else if (i === 2) w = r.dropW * (1 + d * 0.045);
     else w = r.dropW + d * i * 0.40 + (bossDrop ? i * 2.0 : 0);
     if (bossDrop && i > 0) w += i * 1.6;
+    /* 稀有装备爆率下调：传说 ×0.67（约降三分之一）、神话 ×0.5（约降一半）；腾出的概率回流到凡品 / 精良 */
+    if (i === 0) w *= 1.06;
+    else if (i === 1) w *= 1.03;
+    else if (i === 4) w *= 0.67;
+    else if (i === 5) w *= 0.5;
     return Math.max(0.15, w);
   });
 }
@@ -764,13 +938,16 @@ function genWeapon(stageLv, bossDrop){
   if (rarity === 5 && Math.random() < 0.30) makeSuper(w);
   return w;
 }
-function genGem(minTier, maxTier){
-  var tier = ri(minTier, maxTier);
-  var el = Math.random() < 0.25 ? "none" : pick(EL_KEYS);
+function makeGem(tier, el){
   return { id: uid++, tier: tier, el: el,
     atk: tier * ri(4,7) + ri(0, tier*2),
     crit: tier >= 3 ? tier - 1 : 0,
-    name: (el === "none" ? "无瑕" : ELEMENTS[el].name + "纹") + "宝石·" + ["Ⅰ","Ⅱ","Ⅲ","Ⅳ","Ⅴ"][tier-1] + "阶" };
+    name: (el === "none" ? "无瑕" : ELEMENTS[el].name + "纹") + "宝石·" + GEM_TIER_NAMES[tier-1] + "阶" };
+}
+function genGem(minTier, maxTier){
+  var tier = ri(minTier, maxTier);
+  var el = Math.random() < 0.25 ? "none" : pick(EL_KEYS);
+  return makeGem(tier, el);
 }
 function weaponGemAtk(w){ return w.gems.reduce(function(s,g){ return s + (g ? g.atk : 0); }, 0); }
 function weaponGemCrit(w){ return w.gems.reduce(function(s,g){ return s + (g ? g.crit : 0); }, 0); }
@@ -842,12 +1019,12 @@ function genUltimate(stageLv){
 function genBossWeapon(stageLv){
   var prog = S.stage;
   if (prog >= 8){
-    var ultChance = prog >= 13 ? 0.22 : (prog >= 10 ? 0.16 : 0.10);
+    var ultChance = prog >= 13 ? 0.12 : (prog >= 10 ? 0.08 : 0.05);
     if (Math.random() < ultChance) return genUltimate(stageLv);
   }
   if (prog >= 7){
     var r = Math.random();
-    var rarity = r < 0.45 ? 3 : (r < 0.80 ? 4 : 5);
+    var rarity = r < 0.667 ? 3 : (r < 0.90 ? 4 : 5);
     var type = pick(WTYPES);
     var el = Math.random() < 0.15 ? "none" : pick(EL_KEYS);
     var wlv = rollWeaponLevel(stageLv, rarity) + 2;
@@ -893,12 +1070,15 @@ var S = {
   element: pick(EL_KEYS),
   weapon: null, gemBag: [], discovered: {}, ults: {},
   stage: 1, maxStage: 1, cleared: 0, kills: 0,
-  auto: false, idle: false, weaponBag: [], seenIntro: false, milestone: 0
+  auto: false, idle: false, weaponBag: [], seenIntro: false, milestone: 0,
+  potential: 0, alloc: { atk:0, hp:0, crit:0, def:0 },
+  soul: 0, petfood: 0,
+  pets: {}, activePet: null, skillGemBag: [], skillGemsSeen: {}
 };
 S.weapon = { id: uid++, type:"sword", typeName:"剑", el:"none", rarity:0, wlv:1, baseAtk:9, enh:0, gems:[], skill:null, stageLv:1, name:"残锋·衡天（断）" };
 S.discovered[codexKey(S.weapon)] = true;
-function maxHp(){ return 110 + (S.lv - 1) * 20; }
-function baseAtk(){ return 10 + (S.lv - 1) * 2.2; }
+function maxHp(){ return 110 + (S.lv - 1) * 20 + (S.alloc ? S.alloc.hp * 15 : 0); }
+function baseAtk(){ return 10 + (S.lv - 1) * 2.2 + (S.alloc ? S.alloc.atk * 3 : 0); }
 function expNeed(){ return Math.round(46 * Math.pow(S.lv, 1.32)); }
 function resonance(){ return S.weapon.el !== "none" && S.weapon.el === S.element; }
 function totalAtk(){
@@ -906,11 +1086,38 @@ function totalAtk(){
   if (resonance()) a *= 1.25;
   return Math.round(a);
 }
-function critRate(){ return 0.10 + weaponGemCrit(S.weapon) / 100 + affixSum(S.weapon, "crit"); }
+function critRate(){ return 0.10 + weaponGemCrit(S.weapon) / 100 + affixSum(S.weapon, "crit") + (S.alloc ? S.alloc.crit * 0.003 : 0); }
 function critMult(){ return 1.8 + affixSum(S.weapon, "critDmg"); }
-function powerScore(){ return Math.round(totalAtk() * 3 + maxHp() * 0.6 + S.lv * 12); }
+function powerScore(){ return Math.round(totalAtk() * 3 + maxHp() * 0.6 + S.lv * 12 + (S.alloc ? S.alloc.def * 6 + S.alloc.crit * 4 : 0)); }
+/* 宝宝记录：{ stars 星级, lv 等级, exp 经验, brk 突破次数 }；旧存档里是纯数字（星级），读取时兼容 */
+function petRec(k){
+  if (!k || !S.pets) return null;
+  var p = S.pets[k];
+  if (!p) return null;
+  if (typeof p === "number") return { stars: p, lv: 1, exp: 0, brk: 0 };
+  return p;
+}
+function normalizePets(){
+  if (!S.pets) S.pets = {};
+  PET_KEYS.forEach(function(k){
+    var v = S.pets[k];
+    if (typeof v === "number" && v > 0) S.pets[k] = { stars: clamp(Math.floor(v), 1, 5), lv: 1, exp: 0, brk: 0 };
+  });
+}
+function petStars(){ var r = petRec(S.activePet); return r ? r.stars : 0; }
+function petMatch(){ return !!S.activePet && !!PETS[S.activePet] && PETS[S.activePet].el === S.element && petStars() > 0; }
+function petDmgPct(){ return petMatch() ? 0.30 + (petStars() - 1) * 0.05 : 0; }
+/* 宝宝等级上限 = 人物等级 + 突破次数 × 10；每级攻击 +5，星级再给攻击百分比加成 */
+function petCap(r){ return S.lv + 10 * ((r && r.brk) || 0); }
+function petExpNeed(lv){ return Math.round(24 * Math.pow(lv, 1.3)); }
+function petAtkVal(k){ var r = petRec(k); if (!r) return 0; return Math.round((10 + (r.lv - 1) * 5) * (1 + (r.stars - 1) * 0.05)); }
 
-/* ============ SVG 绘制 ============ */
+/* ============ 3D 立绘图片 ============ */
+/* 主路径 assets/（Muse 卡片随包打包）；同一份 HTML 放到 GitHub Pages 时 assets/ 不存在，onerror 自动回退到仓库的 images/ 目录 */
+function imgURL(name){ return "assets/" + name + ".webp"; }
+function imgTag(name, attrs){
+  return '<img src="' + imgURL(name) + '" onerror="this.onerror=null;this.src=\'images/' + name + '.webp\';" ' + (attrs || "") + " />";
+}
 function gemSVG(el, tier, size){
   var c = el === "none" ? "#b9b2a0" : ELEMENTS[el].color;
   var inner = tier >= 4 ? '<circle cx="20" cy="19" r="5" fill="#fff" opacity=".75"/>' : "";
@@ -919,125 +1126,104 @@ function gemSVG(el, tier, size){
     '<path d="M20 4 L34 16 L20 36 L6 16 Z" fill="'+c+'" opacity=".92"/>' +
     '<path d="M6 16 L34 16 M20 4 L14 16 L20 36 M20 4 L26 16 L20 36" stroke="rgba(255,255,255,.55)" stroke-width="1.2" fill="none"/>' + inner + "</svg>";
 }
-function weaponSVG(w, h){
+function weaponGlow(w){
+  if (!w || !w.enh) return "";
+  var ec = w.el === "none" ? RARITIES[w.rarity].color : ELEMENTS[w.el].color;
+  if (w.enh <= 5) return "drop-shadow(0 0 4px " + ec + ")";
+  if (w.enh <= 10) return "drop-shadow(0 0 9px " + ec + ") drop-shadow(0 0 3px #ffffff)";
+  return "drop-shadow(0 0 15px " + ec + ") drop-shadow(0 0 7px " + RARITIES[w.rarity].color + ")";
+}
+function weaponArt(w){
   var rc = RARITIES[w.rarity].color;
   var ec = w.el === "none" ? rc : ELEMENTS[w.el].color;
   var ornate = w.rarity >= 2, ornate2 = w.rarity >= 4;
-  var glow = "";
-  if (w.enh >= 3 && w.enh < 6) glow = "drop-shadow(0 0 5px " + ec + ")";
-  else if (w.enh >= 6 && w.enh < 10) glow = "drop-shadow(0 0 10px " + ec + ") drop-shadow(0 0 3px #fff)";
-  else if (w.enh >= 10 && w.enh < 13) glow = "drop-shadow(0 0 14px " + ec + ") drop-shadow(0 0 6px " + rc + ")";
-  else if (w.enh >= 13) glow = "drop-shadow(0 0 18px " + ec + ") drop-shadow(0 0 9px #ffd94e)";
-  var cls = w.enh >= 10 ? ' class="glow-pulse"' : "";
-  var deco = "";
-  if (ornate) deco += '<circle cx="60" cy="98" r="4.5" fill="'+ec+'"/>';
-  if (ornate2) deco += '<path d="M38 30 Q60 12 82 30" stroke="'+rc+'" stroke-width="3" fill="none" opacity=".8"/><circle cx="60" cy="16" r="4" fill="'+rc+'"/>';
-  if (w.rarity >= 5) deco += '<path d="M30 60 L14 78 M90 60 L106 78" stroke="'+rc+'" stroke-width="3" opacity=".7"/>';
   var body = "";
   if (w.type === "sword"){
-    body = '<path d="M60 6 L67 22 L64 92 L60 100 L56 92 L53 22 Z" fill="'+rc+'"/>' +
-      '<rect x="42" y="98" width="36" height="7" rx="3" fill="#6b5636"/>' +
-      '<rect x="56" y="105" width="8" height="20" rx="3" fill="#4a3a26"/><circle cx="60" cy="129" r="5" fill="'+rc+'"/>';
+    body = '<path d="M60 4 L71 26 L66 88 L54 88 L49 26 Z" fill="#d7dee6"/>' +
+      '<path d="M60 4 L71 26 L66 88 L60 88 Z" fill="#9fb0c0" opacity=".5"/>' +
+      '<path d="M60 15 L64.5 30 L62.5 82 L57.5 82 L55.5 30 Z" fill="#c22e22"/>' +
+      '<path d="M60 20 L60 78" stroke="#ff8a3c" stroke-width="2.4"/>' +
+      '<path d="M24 92 Q44 80 60 90 Q76 80 96 92 L90 101 Q60 93 30 101 Z" fill="#cfd8e2" stroke="#8fa2b5" stroke-width="1.4"/>' +
+      '<path d="M60 83 L66.5 92 L60 101 L53.5 92 Z" fill="' + ec + '"/>' +
+      '<rect x="55.5" y="100" width="9" height="19" rx="3" fill="#3a3348"/>' +
+      '<path d="M60 119 L64.5 128 L60 135 L55.5 128 Z" fill="' + ec + '"/>';
+    if (ornate) body += '<circle cx="34" cy="95" r="2.6" fill="' + ec + '"/><circle cx="86" cy="95" r="2.6" fill="' + ec + '"/>';
+    if (ornate2) body += '<path d="M52 34 L44 22 M68 34 L76 22" stroke="#d9a83f" stroke-width="2.6"/><path d="M60 8 L60 13" stroke="#ffd94e" stroke-width="3"/>';
   } else if (w.type === "blade"){
-    body = '<path d="M52 8 Q86 30 80 96 L66 96 Q74 44 50 22 Z" fill="'+rc+'"/>' +
-      '<rect x="48" y="96" width="30" height="7" rx="3" fill="#6b5636"/>' +
-      '<rect x="57" y="103" width="8" height="20" rx="3" fill="#4a3a26"/><circle cx="61" cy="127" r="5" fill="'+rc+'"/>';
+    body = '<path d="M86 6 Q103 40 84 77 Q68 109 37 127 Q57 88 52 53 Q48 19 86 6 Z" fill="#cdbcf2"/>' +
+      '<path d="M86 6 Q103 40 84 77 Q73 98 55 114 Q65 82 60 51 Q57 23 86 6 Z" fill="#9a76dd" opacity=".75"/>' +
+      '<path d="M62 50 Q59 24 84 9 Q71 30 69 55 Q71 84 57 110 Q65 80 62 50 Z" fill="#f2ecff" opacity=".9"/>' +
+      '<path d="M85 22 L100 15 L89 32 Z M83 46 L99 42 L87 58 Z M75 72 L90 72 L76 86 Z" fill="#eef4ff" stroke="#8a6fd6" stroke-width="1"/>' +
+      '<path d="M49 56 Q66 47 85 60 L81 73 Q64 62 53 69 Z" fill="#38222f"/>' +
+      '<circle cx="63" cy="60" r="2.7" fill="#e04a35"/><circle cx="74" cy="59" r="2.7" fill="#e04a35"/>' +
+      '<path d="M53 69 Q64 62 81 73 L77 84 Q64 75 56 79 Z" fill="#4a2c3c"/>';
+    if (ornate) body += '<path d="M30 108 L22 118 L34 116 Z M96 96 L106 104 L95 108 Z" fill="#d9ccff" opacity=".85"/>';
+    if (ornate2) body += '<circle cx="90" cy="30" r="2.2" fill="#fff"/><circle cx="70" cy="96" r="2.2" fill="#fff"/>';
   } else if (w.type === "staff"){
-    body = '<rect x="56" y="34" width="8" height="94" rx="4" fill="#6b4a2f"/>' +
-      '<path d="M60 4 L74 24 L60 44 L46 24 Z" fill="'+ec+'"/>' +
-      '<path d="M44 18 Q60 34 76 18" stroke="'+rc+'" stroke-width="4" fill="none"/>' +
-      (ornate ? '<circle cx="38" cy="34" r="4" fill="'+ec+'"/><circle cx="82" cy="34" r="4" fill="'+ec+'"/>' : "");
+    body = '<rect x="56" y="40" width="8" height="86" rx="4" fill="#5a4030"/>' +
+      '<rect x="51" y="37" width="18" height="6" rx="3" fill="#d9a83f"/>' +
+      '<path d="M60 2 L77 20 L60 43 L43 20 Z" fill="' + ec + '"/>' +
+      '<path d="M60 2 L60 43 M43 20 L77 20 M60 2 L68 20 L60 43 M60 2 L52 20 L60 43" stroke="rgba(255,255,255,.55)" stroke-width="1.2" fill="none"/>' +
+      '<circle cx="60" cy="130" r="4.6" fill="' + rc + '"/>';
+    if (ornate) body += '<path d="M37 12 L44 23 L35 29 L32 18 Z" fill="' + rc + '"/><path d="M83 12 L76 23 L85 29 L88 18 Z" fill="' + rc + '"/>';
+    if (ornate2) body += '<path d="M28 44 Q60 58 92 44" stroke="' + rc + '" stroke-width="3" fill="none" opacity=".8"/>';
   } else if (w.type === "hammer"){
-    body = '<rect x="30" y="14" width="60" height="30" rx="7" fill="'+rc+'"/>' +
-      '<rect x="38" y="20" width="44" height="18" rx="4" fill="'+ec+'" opacity=".45"/>' +
-      '<rect x="55" y="44" width="10" height="80" rx="4" fill="#6b4a2f"/><circle cx="60" cy="128" r="5" fill="'+rc+'"/>';
-  } else { /* fan */
-    body = '<path d="M60 122 L22 44 A52 52 0 0 1 98 44 Z" fill="'+rc+'" opacity=".9"/>' +
-      '<path d="M60 122 L34 52 M60 122 L60 40 M60 122 L86 52" stroke="#fff" stroke-width="2" opacity=".55"/>' +
-      '<path d="M30 58 A44 44 0 0 1 90 58" stroke="'+ec+'" stroke-width="4" fill="none"/>' +
-      '<circle cx="60" cy="124" r="6" fill="'+ec+'"/>';
+    body = '<path d="M28 15 L92 15 L101 30 L92 51 L28 51 L19 30 Z" fill="' + rc + '"/>' +
+      '<path d="M28 15 L60 51 M92 15 L60 51 M19 30 L101 30" stroke="rgba(255,255,255,.45)" stroke-width="1.6" fill="none"/>' +
+      '<path d="M60 20 L74 33 L60 46 L46 33 Z" fill="' + ec + '" opacity=".85"/>' +
+      '<rect x="22" y="24" width="7" height="18" rx="3" fill="#cfd8e2"/><rect x="91" y="24" width="7" height="18" rx="3" fill="#cfd8e2"/>' +
+      '<rect x="55" y="51" width="10" height="73" rx="4" fill="#5a4030"/>' +
+      '<circle cx="60" cy="129" r="4.6" fill="' + ec + '"/>';
+    if (ornate2) body += '<path d="M36 8 L42 15 M84 8 L78 15" stroke="#d9a83f" stroke-width="2.6"/>';
+  } else {
+    body = '<path d="M60 124 L17 54 A55 55 0 0 1 103 54 Z" fill="' + rc + '" opacity=".92"/>' +
+      '<path d="M17 54 L7 35 L27 44 Z M38 27 L35 6 L51 21 Z M60 21 L60 1 L73 21 Z M85 27 L91 7 L97 42 Z M103 54 L111 37 L95 45 Z" fill="' + ec + '"/>' +
+      '<path d="M60 124 L26 50 M60 124 L60 32 M60 124 L94 50" stroke="rgba(255,255,255,.55)" stroke-width="2"/>' +
+      '<path d="M31 62 A42 42 0 0 1 89 62" stroke="' + ec + '" stroke-width="3.4" fill="none"/>' +
+      '<circle cx="60" cy="124" r="6" fill="' + ec + '"/>';
+    if (ornate2) body += '<circle cx="60" cy="52" r="4" fill="#fff" opacity=".8"/>';
   }
-  return '<svg viewBox="0 0 120 136" style="height:'+h+'px; filter:'+(glow||"none")+'"'+cls+'>' + body + deco + "</svg>";
+  var deco = "";
+  if (w.rarity >= 5) deco += '<path d="M22 118 L14 128 M98 118 L106 128" stroke="' + rc + '" stroke-width="3" opacity=".65"/>';
+  if (w.enh >= 11){
+    deco += '<g class="glow-pulse" fill="#ffd94e"><circle cx="22" cy="28" r="2.4"/><circle cx="99" cy="50" r="2"/><circle cx="89" cy="12" r="1.8"/><circle cx="28" cy="84" r="1.8"/></g>' +
+      '<g fill="' + ec + '"><circle cx="40" cy="8" r="1.6"/><circle cx="105" cy="90" r="1.6"/><circle cx="14" cy="58" r="1.4"/></g>';
+  }
+  return body + deco;
 }
+function weaponSVG(w, h){
+  var glow = weaponGlow(w);
+  var cls = w.enh >= 11 ? ' class="glow-pulse"' : "";
+  return '<img src="' + imgURL("weapon-" + w.type) + '" onerror="this.onerror=null;this.src=\'images/weapon-' + w.type + '.webp\';" style="height:' + h + 'px; width:auto; max-width:' + h + 'px; object-fit:contain; filter:' + (glow || "none") + '"' + cls + ' alt="' + escHtml(w.name || w.typeName || "武器") + '" />';
+}
+function petSVG(key){
+  var p = PETS[key]; if (!p) return "";
+  return imgTag("pet-" + p.el, 'alt="' + escHtml(p.name) + '"');
+}
+
 function heroSVG(){
-  var ec = ELEMENTS[S.element].color;
-  return '<svg viewBox="0 0 120 150">' +
-    /* 灵气光晕与两侧飘带（随人物属性变色） */
-    '<circle cx="60" cy="74" r="54" fill="'+ec+'" opacity=".10"/>' +
-    '<path d="M40 50 Q12 60 16 92 Q19 106 29 101 Q22 74 42 60 Z" fill="'+ec+'" opacity=".45"/>' +
-    '<path d="M80 50 Q108 60 104 92 Q101 106 91 101 Q98 74 78 60 Z" fill="'+ec+'" opacity=".45"/>' +
-    /* 及腰长发 */
-    '<path d="M45 18 Q60 6 75 18 L80 86 Q60 94 40 86 Z" fill="#26232e"/>' +
-    /* 白袍下摆：开衩长摆 + 属性色滚边 */
-    '<path d="M43 76 L77 76 L87 144 L69 144 L60 102 L51 144 L33 144 Z" fill="#edf0f3"/>' +
-    '<path d="M60 102 L60 142" stroke="#c3ccd4" stroke-width="2"/>' +
-    '<path d="M33 144 L87 144" stroke="'+ec+'" stroke-width="3"/>' +
-    /* 上身白袍 + 青色肩披 */
-    '<path d="M43 40 Q60 33 77 40 L80 78 L40 78 Z" fill="#f2f4f6"/>' +
-    '<path d="M43 40 L53 37 L47 66 L38 70 Z" fill="#33566e"/><path d="M77 40 L67 37 L73 66 L82 70 Z" fill="#33566e"/>' +
-    /* 交领 + 属性色领边 */
-    '<path d="M50 38 L60 58 L70 38 L64 36 L60 47 L56 36 Z" fill="#33566e"/>' +
-    '<path d="M50 38 L60 58 L70 38" stroke="'+ec+'" stroke-width="2.4" fill="none"/>' +
-    /* 左臂大袖垂落、白袖口 */
-    '<path d="M41 44 L16 76 L29 87 L48 58 Z" fill="#33566e"/>' +
-    '<path d="M16 76 L29 87 L35 78 L23 68 Z" fill="#f2f4f6"/>' +
-    '<circle cx="27" cy="85" r="4" fill="#e3bd93"/>' +
-    /* 右臂大袖 + 抬手持剑 */
-    '<path d="M77 44 L97 26 L105 38 L84 58 Z" fill="#33566e"/>' +
-    '<line x1="99" y1="35" x2="116" y2="4" stroke="'+ec+'" stroke-width="5" stroke-linecap="round"/>' +
-    '<line x1="99" y1="35" x2="116" y2="4" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>' +
-    '<line x1="93" y1="30" x2="105" y2="41" stroke="#d9a83f" stroke-width="4" stroke-linecap="round"/>' +
-    '<line x1="98" y1="37" x2="92" y2="46" stroke="#4a3a26" stroke-width="4" stroke-linecap="round"/>' +
-    '<circle cx="99" cy="35" r="4" fill="#e3bd93"/>' +
-    /* 属性色腰封、金扣与垂带 */
-    '<path d="M40 76 L80 76 L81 87 L39 87 Z" fill="'+ec+'"/>' +
-    '<circle cx="60" cy="81" r="3.6" fill="#d9a83f"/>' +
-    '<path d="M55 87 L53 110 L60 105 L63 87 Z" fill="'+ec+'" opacity=".85"/>' +
-    /* 脖颈与面容 */
-    '<rect x="55" y="29" width="10" height="11" fill="#cfa87e"/>' +
-    '<ellipse cx="60" cy="23" rx="10.5" ry="12" fill="#e3bd93"/>' +
-    '<circle cx="56" cy="24" r="1.3" fill="#2a2320"/><circle cx="64" cy="24" r="1.3" fill="#2a2320"/>' +
-    '<path d="M53 19 Q56 17.6 58.6 19 M61.4 19 Q64 17.6 67 19" stroke="#2a2320" stroke-width="1.1" fill="none"/>' +
-    /* 前发垂鬓、发髻、金冠与发簪 */
-    '<path d="M49 21 Q50 9 60 9 Q70 9 71 21 Q66 13 60 14 Q54 13 49 21 Z" fill="#26232e"/>' +
-    '<path d="M49 19 L46 46 Q50 48 52 41 L51 20 Z" fill="#26232e"/><path d="M71 19 L74 46 Q70 48 68 41 L69 20 Z" fill="#26232e"/>' +
-    '<circle cx="60" cy="7" r="5" fill="#26232e"/>' +
-    '<path d="M52 9 L60 1 L68 9 L66 12 L54 12 Z" fill="#d9a83f"/>' +
-    '<line x1="46" y1="6" x2="74" y2="3" stroke="#d9a83f" stroke-width="2" stroke-linecap="round"/>' +
-    '</svg>';
+  return imgTag("char-" + S.element, 'alt="沈砚（' + ELEMENTS[S.element].name + '属性）"');
 }
+
+function sceneSVG(sd){
+  var name = (sd && sd.name) || "";
+  var bg = "bg-clouds";
+  if (/寒|冰|雪|潭/.test(name)) bg = "bg-snow";
+  else if (/熔|火|矿/.test(name)) bg = "bg-lava";
+  else if (/瘴|沼|毒/.test(name)) bg = "bg-bamboo";
+  else if (/塔|钟|祭坛|王座|天门|裂空|噬界/.test(name)) bg = "bg-palace";
+  return imgTag(bg, 'alt=""');
+}
+
 function monsterSVG(kind, boss){
-  var s = boss ? 1.25 : 1;
-  var g = "";
-  if (kind === "slime"){
-    g = '<path d="M20 108 Q14 62 60 58 Q106 62 100 108 Z" fill="#5f9e52"/><ellipse cx="44" cy="86" rx="6" ry="8" fill="#17301a"/><ellipse cx="76" cy="86" rx="6" ry="8" fill="#17301a"/><path d="M50 100 Q60 94 70 100" stroke="#17301a" stroke-width="3" fill="none"/>';
-  } else if (kind === "wolf"){
-    g = '<path d="M18 84 L40 66 L86 66 L104 80 L96 92 L84 88 L80 108 L68 108 L64 92 L40 92 L34 108 L22 108 L24 90 Z" fill="#5a5f6e"/>' +
-        '<path d="M86 66 L104 58 L100 74 L108 84 L92 84 Z" fill="#4a4f5c"/><path d="M90 56 L94 44 L100 56 Z M100 58 L108 48 L110 62 Z" fill="#4a4f5c"/>' +
-        '<circle cx="96" cy="72" r="3.4" fill="#e8c33c"/><path d="M16 82 L4 74 L16 70 Z" fill="#4a4f5c"/>';
-  } else if (kind === "skeleton"){
-    g = '<circle cx="60" cy="34" r="17" fill="#ddd6c2"/><rect x="51" y="46" width="18" height="9" fill="#ddd6c2"/>' +
-        '<circle cx="53" cy="33" r="4" fill="#20242c"/><circle cx="67" cy="33" r="4" fill="#20242c"/>' +
-        '<path d="M46 62 L74 62 L78 104 L42 104 Z" fill="#c9c2ac"/><path d="M46 70 L74 70 M45 82 L75 82 M44 94 L76 94" stroke="#8f8875" stroke-width="3"/>' +
-        '<path d="M46 66 L26 88 M74 66 L94 88" stroke="#c9c2ac" stroke-width="6"/>';
-  } else if (kind === "bat"){
-    g = '<path d="M60 62 L26 34 L34 58 L14 50 L30 76 L44 72 Q52 88 60 84 Q68 88 76 72 L90 76 L106 50 L86 58 L94 34 Z" fill="#4c4364"/>' +
-        '<circle cx="52" cy="66" r="3.4" fill="#e04a35"/><circle cx="68" cy="66" r="3.4" fill="#e04a35"/>' +
-        '<path d="M54 78 L58 84 L62 78 L66 84 L68 78" stroke="#ddd" stroke-width="2" fill="none"/>';
-  } else if (kind === "golem"){
-    g = '<path d="M32 30 L88 30 L98 66 L88 110 L32 110 L22 66 Z" fill="#6e6257"/>' +
-        '<path d="M32 30 L88 30 L92 48 L28 48 Z" fill="#7d7062"/><rect x="44" y="58" width="10" height="7" fill="#ffb03a"/><rect x="66" y="58" width="10" height="7" fill="#ffb03a"/>' +
-        '<path d="M40 84 L80 84" stroke="#4e463d" stroke-width="5"/><path d="M22 66 L8 96 M98 66 L112 96" stroke="#6e6257" stroke-width="11"/>';
-  } else { /* imp / demon */
-    g = '<path d="M38 44 Q60 22 82 44 L88 92 Q60 106 32 92 Z" fill="#7a3b4e"/>' +
-        '<path d="M40 40 L28 16 L50 30 Z M80 40 L92 16 L70 30 Z" fill="#5c2c3c"/>' +
-        '<circle cx="50" cy="58" r="4.4" fill="#ffd94e"/><circle cx="70" cy="58" r="4.4" fill="#ffd94e"/>' +
-        '<path d="M48 78 Q60 70 72 78 L68 88 Q60 82 52 88 Z" fill="#2c1420"/>' +
-        '<path d="M86 84 Q106 78 102 58" stroke="#5c2c3c" stroke-width="5" fill="none"/>';
+  if (boss){
+    var st = (typeof S !== "undefined" && S && S.stage) ? S.stage : 1;
+    var tier = st <= 3 ? 1 : (st <= 6 ? 2 : (st <= 9 ? 3 : 4));
+    return imgTag("boss-" + tier, 'alt="Boss"');
   }
-  var crown = boss ? '<path d="M40 8 L48 -8 L60 4 L72 -8 L80 8 Z" fill="#e8bc55" transform="translate(0,10)"/>' : "";
-  return '<svg viewBox="0 0 120 118" style="transform:scale('+s+')">' + crown + g + "</svg>";
+  return imgTag("monster-" + kind, 'alt="怪物"');
 }
+
 </script>
 
 <script>
@@ -1045,12 +1231,16 @@ function monsterSVG(kind, boss){
 /* ============ 战斗状态 ============ */
 var B = {
   foe: null, killsInStage: 0, needKills: 5, isBoss: false,
-  paused: true, gate: null, skillCd: 0, foeStatus: null, timers: []
+  paused: true, gate: null, skillCd: 0, sgCd: 0, idleStreak: 0, foeStatus: null, timers: []
 };
 function foeStats(stage, boss){
   var hp = 26 * Math.pow(1.27, stage - 1) + stage * 12;
   var atk = 4.5 + (stage - 1) * 2.1;
   if (boss){ hp = hp * 4.2 + 20; atk *= 1.4; }
+  if (typeof B !== "undefined" && S.idle && S.stage >= 8 && B.idleStreak > 0){
+    var im = 1 + B.idleStreak * 0.03;
+    hp *= im; atk *= im;
+  }
   return { hp: Math.round(hp), atk: Math.round(atk * 10) / 10 };
 }
 function spawnFoe(){
@@ -1117,6 +1307,22 @@ function renderTop(){
   }
   $("reroll-info").textContent = S.lv < 10 ? "10 级前免费，可随意随机切换（当前 " + S.lv + " 级）" : "已锁定：需 3 颗换灵石（现有 " + S.swap + "）";
   renderWeapon(); renderStages(); renderSkillBtn(); renderWeaponBag();
+  if (B._sceneStage !== S.stage){ B._sceneStage = S.stage; var scn0 = $("arena-scene"); if (scn0) scn0.innerHTML = sceneSVG(stageData(S.stage)); }
+  if ($("mat-soul")) $("mat-soul").textContent = fmt(S.soul || 0);
+  if ($("mat-petfood")) $("mat-petfood").textContent = fmt(S.petfood || 0);
+  if (B._heroEl !== S.element){
+    B._heroEl = S.element;
+    $("hero-fig-in").innerHTML = heroSVG();
+    $("hero-portrait").innerHTML = heroSVG();
+  }
+  var wkey = S.weapon.id + "|" + S.weapon.type + "|" + S.weapon.enh;
+  if (B._wkey !== wkey){
+    B._wkey = wkey;
+    var wc = $("hero-wchip"); if (wc) wc.innerHTML = weaponSVG(S.weapon, 36);
+    var wsl = $("hero-wslot"); if (wsl) wsl.innerHTML = weaponSVG(S.weapon, 78);
+  }
+  renderPetFig();
+  renderAlloc(); renderSkillGems(); renderShop(); renderPets();
 }
 function renderStages(){
   var strip = $("stage-strip"); strip.innerHTML = "";
@@ -1175,7 +1381,7 @@ function renderWeapon(){
   }
   sk.innerHTML = skHTML + affixBoxHTML(w);
   var cost = enhCost();
-  $("enh-info").textContent = w.enh >= 15 ? "已强化至上限 +15" : "消耗 " + fmt(cost.gold) + " 金币 + " + cost.stones + " 强化石 · 成功率 " + cost.rate + "%（失败不掉级）";
+  $("enh-info").textContent = w.enh >= 15 ? "已强化至上限 +15" : "消耗 " + fmt(cost.gold) + " 金币 + " + cost.stones + " 强化石 · 成功率 " + cost.rate + "%（失败不掉级）· 强化石不足自动按 50 金币/颗补买";
   $("btn-enhance").disabled = w.enh >= 15;
   renderSockets(); renderGemBag();
 }
@@ -1201,29 +1407,120 @@ function renderSockets(){
       box.appendChild(d);
     })(i);
   }
+  var filledN = w.gems.filter(Boolean).length + (w.skillGem ? 1 : 0);
+  if (filledN){
+    var ub = document.createElement("button");
+    ub.textContent = "一键卸下全部宝石";
+    ub.style.cssText = "align-self:center; margin-bottom:14px";
+    ub.onclick = function(){ unloadAllGems(); };
+    box.appendChild(ub);
+  }
+}
+/* 宝石背包：同种（属性）同级堆叠，支持按等级 / 类型筛选、按等级 / 数量 / 攻击排序 */
+var gemFilter = { tier: 0, el: "all", sort: "tier" };
+var gemDetail = null;
+function gemGroups(){
+  var map = {}, order = [];
+  S.gemBag.forEach(function(g){
+    var k = g.el + "|" + g.tier;
+    if (!map[k]){ map[k] = { el: g.el, tier: g.tier, gems: [] }; order.push(k); }
+    map[k].gems.push(g);
+  });
+  return order.map(function(k){ return map[k]; });
+}
+function bestGemOf(gr){
+  return gr.gems.slice().sort(function(a, b){ return b.atk - a.atk || (b.crit || 0) - (a.crit || 0); })[0];
+}
+function freeGemSlot(){
+  var slots = RARITIES[S.weapon.rarity].sockets;
+  for (var i = 0; i < slots; i++){ if (!S.weapon.gems[i]) return i; }
+  return -1;
+}
+function socketBestGem(el, tier){
+  var free = freeGemSlot();
+  if (free < 0){ toast("当前武器宝石孔已满（" + RARITIES[S.weapon.rarity].sockets + " 孔）：先一键卸下，或换更高品质武器"); return false; }
+  var best = null, bi = -1;
+  S.gemBag.forEach(function(g, i){
+    if (g.el === el && g.tier === tier && (!best || g.atk > best.atk || (g.atk === best.atk && (g.crit || 0) > (best.crit || 0)))){ best = g; bi = i; }
+  });
+  if (!best) return false;
+  S.gemBag.splice(bi, 1);
+  S.weapon.gems[free] = best;
+  logLine("镶嵌宝石：" + best.name + "（攻击 +" + best.atk + "）", "good");
+  toast("已镶嵌：" + best.name);
+  renderTop();
+  return true;
+}
+function unloadAllGems(){
+  var n = 0;
+  (S.weapon.gems || []).forEach(function(g, i){ if (g){ S.gemBag.push(g); S.weapon.gems[i] = null; n++; } });
+  if (S.weapon.skillGem){ S.skillGemBag.push(S.weapon.skillGem); S.weapon.skillGem = null; B.sgCd = 0; n++; }
+  if (!n){ toast("当前武器上没有可卸下的宝石"); return; }
+  logLine("一键卸下：武器上的 " + n + " 颗宝石（含技能宝石）已全部卸回背包。", "good");
+  toast("已卸下 " + n + " 颗宝石");
+  renderTop();
+}
+function showGemDetail(el, tier){
+  gemDetail = { el: el, tier: tier };
+  var list = S.gemBag.filter(function(g){ return g.el === el && g.tier === tier; });
+  var atks = list.map(function(g){ return g.atk; });
+  var critMax = list.reduce(function(m, g){ return Math.max(m, g.crit || 0); }, 0);
+  var name = list.length ? list[0].name : ((el === "none" ? "无瑕" : ELEMENTS[el].name + "纹") + "宝石·" + GEM_TIER_NAMES[tier - 1] + "阶");
+  $("gem-d-title").innerHTML = gemSVG(el, tier, 30) + " " + escHtml(name);
+  var atkTxt = atks.length ? (Math.min.apply(null, atks) === Math.max.apply(null, atks) ? "+" + atks[0] : "+" + Math.min.apply(null, atks) + " ~ +" + Math.max.apply(null, atks)) : "—";
+  var synth = tier < 10 ? ("10 颗本阶宝石 + " + fmt(100 * (tier + 1)) + " 金币 → 合成 1 颗 " + GEM_TIER_NAMES[tier] + "阶宝石（成功率 " + SYNTH_RATES[tier + 1] + "%，失败则材料与金币全损）") : "已是最高阶（Ⅹ阶），无法再合成。";
+  $("gem-d-body").innerHTML =
+    "<div>属性：<b>" + ELEMENTS[el].name + "</b> · 阶位：<b>" + GEM_TIER_NAMES[tier - 1] + "阶</b> · 背包拥有 <b>" + list.length + "</b> 颗</div>" +
+    "<div>加成：攻击 <b>" + atkTxt + "</b>" + (critMax ? " · 最高暴击 <b>+" + critMax + "%</b>" : " · 无暴击加成（Ⅲ阶起才有暴击）") + "</div>" +
+    "<div>来源：打怪掉落（低阶为主）、Boss 必出高阶宝石、每 10 级等级奖励、宝石合成、商店购买（Ⅰ–Ⅴ阶）。</div>" +
+    "<div>合成路径：" + synth + "</div>";
+  var sockBtn = $("gem-d-socket");
+  if (sockBtn) sockBtn.disabled = freeGemSlot() < 0 || !list.length;
+  $("gem-overlay").classList.add("open");
 }
 function renderGemBag(){
-  var box = $("gem-list"); box.innerHTML = "";
-  if (!S.gemBag.length){ box.innerHTML = '<div class="empty-note">背包里还没有宝石。打怪、打 Boss 和等级奖励都会掉宝石。</div>'; return; }
-  S.gemBag.slice().sort(function(a,b){ return b.tier - a.tier; }).forEach(function(g){
+  var box = $("gem-list"); if (!box) return;
+  renderGemSynth();
+  var ov = $("gem-overview");
+  if (ov){
+    var kinds = {}, total = 0;
+    S.gemBag.forEach(function(g){ kinds[g.el + "|" + g.tier] = true; total++; });
+    var socketed = (S.weapon.gems || []).filter(Boolean);
+    socketed.forEach(function(g){ kinds[g.el + "|" + g.tier] = true; total++; });
+    var kc = 0; for (var kk in kinds) kc++;
+    ov.innerHTML = "宝石总览：已拥有 <b>" + kc + "</b> 种（属性 × 阶位）· 共 <b>" + total + "</b> 颗（其中已镶嵌在武器上 " + socketed.length + " 颗）。";
+  }
+  box.innerHTML = "";
+  if (!S.gemBag.length){ box.innerHTML = '<div class="empty-note">背包里还没有宝石。打怪、打 Boss 和等级奖励都会掉宝石，商店也能用金币买（Ⅰ–Ⅴ阶）。</div>'; return; }
+  var groups = gemGroups().filter(function(gr){
+    return (gemFilter.tier === 0 || gr.tier === gemFilter.tier) && (gemFilter.el === "all" || gr.el === gemFilter.el);
+  });
+  groups.sort(function(a, b){
+    if (gemFilter.sort === "count") return b.gems.length - a.gems.length || b.tier - a.tier;
+    if (gemFilter.sort === "atk") return bestGemOf(b).atk - bestGemOf(a).atk || b.tier - a.tier;
+    return b.tier - a.tier || (a.el < b.el ? -1 : 1);
+  });
+  if (!groups.length){ box.innerHTML = '<div class="empty-note">当前筛选下没有宝石，换个等级或类型看看。</div>'; return; }
+  var free = freeGemSlot();
+  groups.forEach(function(gr){
+    var best = bestGemOf(gr);
+    var atks = gr.gems.map(function(g){ return g.atk; });
+    var mn = Math.min.apply(null, atks), mx = Math.max.apply(null, atks);
+    var critMax = gr.gems.reduce(function(m, g){ return Math.max(m, g.crit || 0); }, 0);
     var row = document.createElement("div"); row.className = "gem-item";
-    row.innerHTML = gemSVG(g.el, g.tier, 30) + '<div class="gi"><b>' + escHtml(g.name) + '</b>（' + ELEMENTS[g.el].name + '）<br />攻击 +' + g.atk + (g.crit ? " · 暴击 +" + g.crit + "%" : "") + "</div>";
-    var btn = document.createElement("button");
-    var slots = RARITIES[S.weapon.rarity].sockets;
-    var free = -1;
-    for (var i = 0; i < slots; i++){ if (!S.weapon.gems[i]){ free = i; break; } }
-    btn.textContent = free >= 0 ? "镶嵌" : "无空孔";
-    btn.disabled = free < 0;
-    btn.onclick = function(){
-      var idx = S.gemBag.indexOf(g); if (idx < 0) return;
-      S.gemBag.splice(idx, 1); S.weapon.gems[free] = g;
-      logLine("镶嵌宝石：" + g.name + "（攻击 +" + g.atk + "）", "good");
-      renderTop();
-    };
-    row.appendChild(btn);
+    row.innerHTML = gemSVG(gr.el, gr.tier, 30) + '<div class="gi"><b>' + escHtml(best.name) + '</b>（' + ELEMENTS[gr.el].name + '） <span class="gem-cnt">×' + gr.gems.length + '</span><br />攻击 +' + (mn === mx ? mn : mn + " ~ +" + mx) + (critMax ? " · 暴击最高 +" + critMax + "%" : "") + "</div>";
+    var db = document.createElement("button"); db.textContent = "详情";
+    db.onclick = function(){ showGemDetail(gr.el, gr.tier); };
+    var sb = document.createElement("button"); sb.className = "primary";
+    sb.textContent = free >= 0 ? "镶嵌" : "无空孔";
+    sb.disabled = free < 0;
+    sb.title = free >= 0 ? "把这一组里攻击最高的一颗装进当前武器空孔" : "当前武器宝石孔已满";
+    sb.onclick = function(){ socketBestGem(gr.el, gr.tier); };
+    row.appendChild(db); row.appendChild(sb);
     box.appendChild(row);
   });
 }
+
 function renderWeaponBag(){
   var box = $("weapon-bag-list"); if (!box) return;
   var info = $("bag-info");
@@ -1233,18 +1530,18 @@ function renderWeaponBag(){
   if (!S.weaponBag.length){ box.innerHTML = '<div class="empty-note">包裹是空的。打怪掉落里比当前装备更好的武器会自动留到这里；不如当前装备的已在掉落时直接熔炼。</div>'; return; }
   S.weaponBag.slice().sort(function(a, b){ return weaponAtk(b) - weaponAtk(a); }).forEach(function(w){
     var row = document.createElement("div"); row.className = "gem-item";
-    var dAtk = weaponAtk(w) - weaponAtk(S.weapon);
+    var dAtk = w.baseAtk - S.weapon.baseAtk;
     var afs = weaponAffixes(w).map(function(a){ return '<br /><span style="color:#d63c2f; font-weight:700">✦ 附加·' + escHtml(a.name) + "：" + escHtml(a.desc) + "</span>"; }).join("");
     row.innerHTML = '<div style="flex:0 0 auto; width:42px; text-align:center">' + weaponSVG(w, 46) + '</div><div class="gi"><b style="color:' + RARITIES[w.rarity].color + '">' + escHtml(w.name) + "</b>" + weaponTagsHTML(w) + "<br />" +
-      RARITIES[w.rarity].name + " · " + escHtml(w.typeName) + " · Lv." + weaponLv(w) + " · " + ELEMENTS[w.el].name + "属性 · 攻击 <b>" + fmt(weaponAtk(w)) + '</b> <span class="' + (dAtk >= 0 ? "diff-up" : "diff-dn") + '">（' + (dAtk >= 0 ? "+" : "") + dAtk + "）</span>" +
+      RARITIES[w.rarity].name + " · " + escHtml(w.typeName) + " · Lv." + weaponLv(w) + " · " + ELEMENTS[w.el].name + "属性 · 基础攻击 <b>" + fmt(w.baseAtk) + "</b> · 实际攻击 " + fmt(weaponAtk(w)) + " <b style='display:none'>" + '</b> <span class="' + (dAtk >= 0 ? "diff-up" : "diff-dn") + '">（' + (dAtk >= 0 ? "+" : "") + dAtk + "）</span>" +
       (w.skill ? "<br />技能：" + escHtml(w.skill.name) : "") + afs + "</div>";
     var eq = document.createElement("button");
     eq.className = "primary"; eq.textContent = "换上";
     eq.onclick = function(){
       var idx = S.weaponBag.indexOf(w); if (idx < 0) return;
       S.weaponBag.splice(idx, 1);
-      var old = S.weapon; salvageGems(old); S.weaponBag.push(old);
-      S.weapon = w; B.skillCd = 0;
+      var old = S.weapon; transferGems(old, w); S.weaponBag.push(old);
+      S.weapon = w; B.skillCd = 0; B.sgCd = 0;
       logLine("从包裹换上武器：" + w.name + "（旧武器已放回包裹）", "good");
       toast("已换上：" + w.name);
       renderTop();
@@ -1254,6 +1551,8 @@ function renderWeaponBag(){
     sm.onclick = function(){
       var idx = S.weaponBag.indexOf(w); if (idx < 0) return;
       S.weaponBag.splice(idx, 1);
+      salvageGems(w);
+      if (w.skillGem){ S.skillGemBag.push(w.skillGem); w.skillGem = null; }
       doSmelt(w, "gold");
       renderTop();
     };
@@ -1261,15 +1560,29 @@ function renderWeaponBag(){
     box.appendChild(row);
   });
 }
+function renderPetFig(){
+  var fig = $("pet-fig"); if (!fig) return;
+  var r = petRec(S.activePet);
+  if (!r){ fig.style.display = "none"; B._petFigKey = null; return; }
+  fig.style.display = "";
+  var key = S.activePet + "|" + r.lv + "|" + r.stars;
+  if (B._petFigKey !== key){
+    B._petFigKey = key;
+    $("pet-fig-in").innerHTML = petSVG(S.activePet);
+    $("pet-fig-name").textContent = PETS[S.activePet].name + " Lv." + r.lv;
+  }
+}
 function renderFoe(){
   if (!B.foe) return;
-  $("foe-fig-in").innerHTML = monsterSVG(B.foe.kind, B.foe.boss);
+  var foeImgKey = (B.foe.boss ? "boss" : B.foe.kind) + "|" + B.foe.name;
+  if (B._foeImgKey !== foeImgKey){ B._foeImgKey = foeImgKey; $("foe-fig-in").innerHTML = monsterSVG(B.foe.kind, B.foe.boss); }
   $("foe-fig").className = "fighter foe" + (B.foe.boss ? " boss" : "") + (B.foeStatus ? " st-" + B.foeStatus.kind : "");
   $("foe-name").textContent = B.foe.name;
   $("foe-tag").textContent = B.foe.boss ? "★ BOSS ★" : "";
   $("foe-hpbar").style.width = clamp(B.foe.hp / B.foe.maxHp * 100, 0, 100) + "%";
   $("foe-hptxt").textContent = "HP " + Math.max(0, Math.ceil(B.foe.hp)) + " / " + B.foe.maxHp;
   var sd = stageData(S.stage);
+  if (B._sceneStage !== S.stage){ B._sceneStage = S.stage; var scn = $("arena-scene"); if (scn) scn.innerHTML = sceneSVG(sd); }
   $("arena-stage").innerHTML = "第 " + S.stage + " 关 · " + sd.name + "<small>Boss：" + sd.boss + " · 怪物随关卡变强，掉落也更好</small>";
   $("arena").className = "arena ch-" + sd.ch;
   var pips = $("pips"); pips.innerHTML = "";
@@ -1282,7 +1595,9 @@ function renderFoe(){
   bp.className = "pip bosspip" + (B.isBoss ? " on" : "");
   pips.appendChild(bp);
   $("pip-label").textContent = B.isBoss ? "Boss 战" : "已击败 " + B.killsInStage + " / " + B.needKills;
-  $("statusline").textContent = B.foeStatus ? ("敌人状态：" + B.foeStatus.label + "（剩 " + Math.ceil(B.foeStatus.t) + " 秒）") : "";
+  var slTxt = B.foeStatus ? ("敌人状态：" + B.foeStatus.label + "（剩 " + Math.ceil(B.foeStatus.t) + " 秒）") : "";
+  if (B.idleStreak > 0 && S.stage >= 8) slTxt += (slTxt ? " · " : "") + "挂机叠加难度 " + B.idleStreak + " 层（怪物生命/攻击 +" + (B.idleStreak * 3) + "%）";
+  $("statusline").textContent = slTxt;
 }
 function renderSkillBtn(){
   var btn = $("btn-skill"), w = S.weapon;
@@ -1517,13 +1832,38 @@ function doSmelt(w, kind){
   else { var s = smeltStones(w); S.stones += s; logLine("熔炼「" + w.name + "」→ 强化石 +" + s, "loot"); toast("熔炼获得强化石 +" + s); }
 }
 function salvageGems(w){
-  var back = w.gems.filter(Boolean);
+  var back = (w.gems || []).filter(Boolean);
   back.forEach(function(g){ S.gemBag.push(g); });
-  if (back.length) logLine("旧武器上的 " + back.length + " 颗宝石已自动卸下，放回背包。", "loot");
+  if (back.length) logLine("武器上的 " + back.length + " 颗宝石已自动卸下，放回宝石背包。", "loot");
   w.gems = [];
 }
-$("loot-equip-gold").onclick = function(){ var old = S.weapon; salvageGems(old); S.weapon = pendingLoot; B.skillCd = 0; doSmelt(old, "gold"); logLine("换上新武器：" + S.weapon.name, "good"); closeLoot(); renderTop(); afterLoot(); };
-$("loot-equip-stone").onclick = function(){ var old = S.weapon; salvageGems(old); S.weapon = pendingLoot; B.skillCd = 0; doSmelt(old, "stone"); logLine("换上新武器：" + S.weapon.name, "good"); closeLoot(); renderTop(); afterLoot(); };
+/* 换装宝石转移：旧武器的宝石按原顺序装入新武器的空孔，装不下的退回宝石背包；
+   技能宝石同样转移（新武器已有技能宝石时，旧的退回技能宝石背包）。强化等级不继承，双方各保留自己的。 */
+function transferGems(oldW, newW){
+  if (!oldW || !newW || oldW === newW) return;
+  var moved = (oldW.gems || []).filter(Boolean);
+  oldW.gems = [];
+  if (!Array.isArray(newW.gems)) newW.gems = [];
+  var slots = RARITIES[newW.rarity].sockets;
+  var placed = 0, back = 0;
+  moved.forEach(function(g){
+    var free = -1;
+    for (var i = 0; i < slots; i++){ if (!newW.gems[i]){ free = i; break; } }
+    if (free >= 0){ newW.gems[free] = g; placed++; }
+    else { S.gemBag.push(g); back++; }
+  });
+  var sgMoved = false;
+  if (oldW.skillGem){
+    if (!newW.skillGem){ newW.skillGem = oldW.skillGem; sgMoved = true; }
+    else S.skillGemBag.push(oldW.skillGem);
+    oldW.skillGem = null;
+  }
+  if (placed || back || sgMoved){
+    logLine("换装转移：旧武器的宝石已自动装到新武器上" + (placed ? "（" + placed + " 颗）" : "") + (back ? "；孔位不够，多余 " + back + " 颗退回宝石背包" : "") + (sgMoved ? "；技能宝石也已转移" : "") + "。强化等级不继承，新武器保持自身强化等级。", "loot");
+  }
+}
+$("loot-equip-gold").onclick = function(){ var old = S.weapon; transferGems(old, pendingLoot); S.weapon = pendingLoot; B.skillCd = 0; B.sgCd = 0; doSmelt(old, "gold"); logLine("换上新武器：" + S.weapon.name, "good"); closeLoot(); renderTop(); afterLoot(); };
+$("loot-equip-stone").onclick = function(){ var old = S.weapon; transferGems(old, pendingLoot); S.weapon = pendingLoot; B.skillCd = 0; B.sgCd = 0; doSmelt(old, "stone"); logLine("换上新武器：" + S.weapon.name, "good"); closeLoot(); renderTop(); afterLoot(); };
 $("loot-smelt-gold").onclick = function(){ doSmelt(pendingLoot, "gold"); closeLoot(); renderTop(); afterLoot(); };
 $("loot-smelt-stone").onclick = function(){ doSmelt(pendingLoot, "stone"); closeLoot(); renderTop(); afterLoot(); };
 /* 掉落自动处理：直接比攻击——掉落攻击高于当前装备就留存包裹，否则直接熔炼成金币。
@@ -1532,17 +1872,16 @@ function resolveDrop(w, fromBoss){
   markDiscovered(w);
   var info = recommendInfo(w);
   if (info.super) flashSuper(w);
-  var newAtk = weaponAtk(w);
-  var curAtk = weaponAtk(S.weapon);
-  if (newAtk > curAtk){
+  var newBase = w.baseAtk, curBase = S.weapon.baseAtk;
+  if (newBase > curBase){
     S.weaponBag.push(w);
     var kind = info.super ? "👑 超级极品" : (info.premium ? "★ 极品" : "武器");
-    logLine(kind + "掉落：「" + w.name + "」Lv." + weaponLv(w) + "（攻击 " + fmt(newAtk) + "，高于当前装备 " + fmt(curAtk) + "）已留存到包裹，去背包页点「换上」即可装备。", "loot");
+    logLine(kind + "掉落：「" + w.name + "」Lv." + weaponLv(w) + "（基础攻击 " + fmt(newBase) + " > 当前装备基础攻击 " + fmt(curBase) + "）已留存到包裹，去背包页点「换上」即可装备。", "loot");
     toast("好装备进包裹：" + w.name);
   } else {
     var g = smeltGold(w);
     S.gold += g;
-    logLine("掉落「" + w.name + "」Lv." + weaponLv(w) + "（攻击 " + fmt(newAtk) + "，不高于当前装备 " + fmt(curAtk) + "）已直接熔炼 → 金币 +" + g, "loot");
+    logLine("掉落「" + w.name + "」Lv." + weaponLv(w) + "（基础攻击 " + fmt(newBase) + " ≤ 当前装备基础攻击 " + fmt(curBase) + "）已直接熔炼 → 金币 +" + g, "loot");
   }
   renderTop();
 }
@@ -1576,6 +1915,7 @@ function playerHit(mult, label, fxKey){
   if (B.foe && B.foe.boss) effMult *= (1 + affixSum(S.weapon, "boss"));
   var crit = Math.random() < critRate();
   var dmg = totalAtk() * effMult * rnd(0.9, 1.1) * (crit ? critMult() : 1);
+  if (petDmgPct() > 0) dmg *= (1 + petDmgPct());
   dmg = Math.round(dmg);
   B.foe.hp -= dmg;
   applyAffixHeal(dmg);
@@ -1620,13 +1960,50 @@ function playerHit(mult, label, fxKey){
   }, 130);
   floater((crit ? "暴击 " : "") + "-" + dmg, crit ? "#ffd94e" : (fxKey ? col : "#fff"), "foe", crit ? "crit" : (fxKey ? "skill" : ""));
   if (label) logLine(label + " 造成 " + dmg + " 点伤害" + (crit ? "（暴击！）" : ""));
+  queuePetAttack();
   renderFoe();
   if (B.foe.hp <= 0) onFoeDead();
+}
+/* ============ 宝宝参战：人物攻击后追加一击，每 3 回合放专属技能；只输出、不承伤 ============ */
+function queuePetAttack(){
+  if (!S.activePet || !petRec(S.activePet) || B._petQueued) return;
+  B._petQueued = true;
+  setTimeout(function(){ B._petQueued = false; petAttack(); }, 380);
+}
+function petAttack(){
+  if (!S.activePet || !foeAlive() || B.paused || B.gate) return;
+  var k = S.activePet, r = petRec(k); if (!r) return;
+  B.petTurn = (B.petTurn || 0) + 1;
+  var isSkill = B.petTurn % 3 === 0;
+  var mult = isSkill ? 2 * Math.pow(2, r.brk || 0) : 1;
+  var dmg = Math.max(1, Math.round(petAtkVal(k) * mult * rnd(0.9, 1.1)));
+  B.foe.hp -= dmg;
+  var col = ELEMENTS[PETS[k].el].color;
+  var petEl = $("pet-fig");
+  var srcEl = (petEl && petEl.style.display !== "none") ? petEl : $("hero-fig");
+  if (srcEl === petEl) attackAnim(petEl, false);
+  spawnProjectile(col, srcEl, $("foe-fig"), true, 60);
+  setTimeout(function(){ spawnBurst(col, $("foe-fig"), isSkill ? 10 : 5, isSkill ? 1.2 : 0.7); hurtAnim($("foe-fig")); }, 200);
+  floater(isSkill ? PET_SKILLS[k].name + " -" + dmg : "宝宝 -" + dmg, col, "foe", isSkill ? "skill" : "");
+  if (isSkill) logLine("🐾 宝宝专属技能「" + PET_SKILLS[k].name + "」：" + dmg + " 点伤害！", "good");
+  renderFoe();
+  if (B.foe.hp <= 0) onFoeDead();
+}
+function gainPetExp(key, n){
+  var r = petRec(key); if (!r || n <= 0) return;
+  if (r.lv >= petCap(r)) return;
+  r.exp += n;
+  while (r.lv < petCap(r) && r.exp >= petExpNeed(r.lv)){
+    r.exp -= petExpNeed(r.lv); r.lv++;
+    logLine("🐾 宝宝「" + PETS[key].name + "」升到 Lv." + r.lv + "，攻击提升到 " + petAtkVal(key) + "！", "good");
+    toast("宝宝升级：Lv." + r.lv);
+  }
+  if (r.lv >= petCap(r)) r.exp = Math.min(r.exp, petExpNeed(r.lv));
 }
 function foeHit(){
   if (!foeAlive() || B.paused || B.gate) return;
   if (B.foeStatus && B.foeStatus.kind === "freeze" && B.foeStatus.t > 0) return;
-  var dmg = Math.max(1, Math.round(B.foe.atk * rnd(0.85, 1.15) - S.lv * 0.15));
+  var dmg = Math.max(1, Math.round(B.foe.atk * rnd(0.85, 1.15) - S.lv * 0.15 - (S.alloc ? S.alloc.def * 2 : 0)));
   var guard = affixSum(S.weapon, "guard");
   if (guard > 0) dmg = Math.max(1, Math.round(dmg * (1 - guard)));
   S.hp -= dmg;
@@ -1655,16 +2032,27 @@ function onFoeDead(){
   S.gold += gold;
   logLine("击败 " + foe.name + "！经验 +" + exp + "，金币 +" + gold + (goldBonus > 0 ? "（含附加「鸿运」加成）" : ""), "good");
   gainExp(exp);
+  if (S.activePet && petRec(S.activePet)){ var pexp = Math.floor(exp / 2); if (pexp > 0) gainPetExp(S.activePet, pexp); }
   if (wasBoss){
-    /* Boss 必出稀有材料：换灵石 + 强化石包 + 高阶宝石，每次都有 */
+    /* Boss 必出稀有材料：换灵石 + 兽魂石 + 强化石包 + 高阶宝石，每次都有 */
     S.swap += 1;
+    S.soul = (S.soul || 0) + 1;
     var bst = ri(2, 4) + Math.floor(S.stage / 4);
     S.stones += bst;
     var bgt = genGem(clamp(1 + Math.floor(S.stage / 4), 1, 4), clamp(2 + Math.floor(S.stage / 3), 2, 5));
     S.gemBag.push(bgt);
-    logLine("Boss 必出稀有材料：换灵石 +1、强化石 +" + bst + "、宝石「" + bgt.name + "」已放入背包！", "loot");
-    toast("Boss 稀有材料：换灵石+1 · 宝石 " + bgt.name);
+    logLine("Boss 必出稀有材料：换灵石 +1、兽魂石 +1、强化石 +" + bst + "、宝石「" + bgt.name + "」已放入背包！", "loot");
+    toast("Boss 稀有材料：换灵石+1 · 兽魂石+1 · 宝石 " + bgt.name);
     if (Math.random() < 0.25){ S.swap += 1; logLine("额外掉落：换灵石 +1！", "loot"); }
+    var sgChance = S.stage >= 13 ? 0.05 : 0.03;
+    if (Math.random() < sgChance){
+      var sgDef = pick(SKILL_GEMS);
+      S.skillGemBag.push({ id: uid++, key: sgDef.key, name: sgDef.name, el: sgDef.el });
+      if (!S.skillGemsSeen) S.skillGemsSeen = {};
+      S.skillGemsSeen[sgDef.key] = true;
+      logLine("💠 超稀有技能宝石掉落：「" + sgDef.name + "」！去武器页镶嵌，战斗中会自动释放（掉率 " + Math.round(sgChance * 100) + "%）。", "loot");
+      toast("💠 技能宝石：" + sgDef.name);
+    }
   } else {
     if (Math.random() < 0.30){ var st = ri(1, 2); S.stones += st; logLine("掉落强化石 +" + st, "loot"); }
     if (Math.random() < 0.06){
@@ -1674,6 +2062,8 @@ function onFoeDead(){
       toast("获得宝石：" + gt.name);
     }
   }
+  if (S.idle && S.stage >= 8){ B.idleStreak++; logLine("挂机叠加难度提升：第 " + B.idleStreak + " 层，下一场怪物生命与攻击 +" + (B.idleStreak * 3) + "%（手动战斗或战败清零）。", "bad"); }
+  else if (!S.idle) B.idleStreak = 0;
   B.foe = null;
   renderTop();
   var willLoot = Math.random() < (wasBoss ? 1 : 0.16);
@@ -1704,6 +2094,7 @@ function onFoeDead(){
   else setTimeout(continueFlow, wasBoss ? 500 : 550);
 }
 function onPlayerDead(){
+  B.idleStreak = 0;
   if (S.idle){
     S.hp = maxHp();
     B.killsInStage = 0;
@@ -1725,9 +2116,9 @@ function gainExp(n){
   if (S.lv >= 100) return;
   S.exp += n;
   while (S.lv < 100 && S.exp >= expNeed()){
-    S.exp -= expNeed(); S.lv++;
+    S.exp -= expNeed(); S.lv++; S.potential = (S.potential || 0) + 5;
     S.hp = maxHp();
-    logLine("升级！当前等级 Lv." + S.lv + "，生命回满，攻击提升。", "good");
+    logLine("升级！当前等级 Lv." + S.lv + "，生命回满，攻击提升，潜力点 +5（去人物页分配）。", "good");
     toast("升级！Lv." + S.lv);
     if (S.lv === 10) setTimeout(function(){ showMsg("属性锁定", "你已达到 <b>10 级</b>：人物属性「" + ELEMENTS[S.element].name + "」从现在起<b>锁定</b>，不能再免费切换。<br />之后想换属性，需要凑齐 <b>3 颗换灵石</b>（Boss 掉落、等级奖励可得）。"); }, 300);
     if (S.lv % 10 === 0){
@@ -1806,6 +2197,7 @@ function useSkill(){
   var sk = w.skill;
   B.skillCd = Math.max(3, sk.cd - affixSum(S.weapon, "cd"));
   var boost = resonance() && (sk.el === S.element || sk.el === "any") ? 1.5 : 1;
+  if (petMatch()) boost *= 1.5;
   var base = totalAtk();
   if (sk.key === "combo"){
     var hits = 0;
@@ -1850,11 +2242,19 @@ function enhCost(){
 $("btn-enhance").onclick = function(){
   var w = S.weapon; if (w.enh >= 15) return;
   var c = enhCost();
-  if (S.gold < c.gold || S.stones < c.stones){ toast("材料不足：需要 " + fmt(c.gold) + " 金币 + " + c.stones + " 强化石"); return; }
-  S.gold -= c.gold; S.stones -= c.stones;
+  var lack = Math.max(0, c.stones - S.stones);
+  var buyCost = lack * 50;
+  if (S.gold < c.gold + buyCost){
+    toast("金币不足：强化需 " + fmt(c.gold) + " 金币" + (lack > 0 ? "，强化石缺 " + lack + " 颗需自动购买 " + fmt(buyCost) + " 金币" : ""));
+    logLine("强化失败：金币不足（共需 " + fmt(c.gold + buyCost) + " 金币，现有 " + fmt(S.gold) + "）。", "bad");
+    return;
+  }
+  S.gold -= c.gold;
+  if (lack > 0){ S.gold -= buyCost; logLine("强化石不足，自动用金币购买强化石 ×" + lack + "，花费 " + fmt(buyCost) + " 金币（50 金币/颗）。", "loot"); }
+  S.stones -= (c.stones - lack);
   if (Math.random() * 100 < c.rate){
     w.enh++;
-    logLine("强化成功！" + w.name + " → +" + w.enh + (w.enh >= 10 ? "，剑身光芒大盛！" : w.enh >= 6 ? "，剑身泛起耀眼光辉。" : w.enh >= 3 ? "，剑身开始发光。" : ""), "good");
+    logLine("强化成功！" + w.name + " → +" + w.enh + (w.enh >= 11 ? "，剑身强光迸发，粒子环绕！" : w.enh >= 6 ? "，剑身泛起明显光晕。" : w.enh >= 1 ? "，剑身泛起微光。" : ""), "good");
     toast("强化成功 → +" + w.enh);
   } else {
     logLine("强化失败……材料已消耗，但武器等级不下降。再接再厉。", "bad");
@@ -1914,17 +2314,26 @@ $("btn-idle").onclick = function(){
     if (!B.foe) nextEncounter();
     renderTop();
   } else {
-    logLine("挂机关闭，回到手动闯关。");
+    B.idleStreak = 0;
+    logLine("挂机关闭，回到手动闯关（挂机叠加难度已清零）。");
   }
 };
 $("btn-smelt-all").onclick = function(){
   if (!S.weaponBag.length) return;
-  var n = S.weaponBag.length, g = 0;
-  S.weaponBag.forEach(function(w){ g += smeltGold(w); });
-  S.weaponBag = [];
+  var curBase = S.weapon.baseAtk;
+  var keep = [], melt = [];
+  S.weaponBag.forEach(function(w){ (w.baseAtk > curBase ? keep : melt).push(w); });
+  if (!melt.length){
+    logLine("智能分解：包裹里 " + keep.length + " 把武器基础攻击均高于当前装备（基础攻击 " + curBase + "），全部保留，没有可分解的。", "good");
+    toast("没有可分解的：包裹武器都比当前装备强");
+    return;
+  }
+  var g = 0;
+  melt.forEach(function(w){ salvageGems(w); if (w.skillGem){ S.skillGemBag.push(w.skillGem); w.skillGem = null; } g += smeltGold(w); });
+  S.weaponBag = keep;
   S.gold += g;
-  logLine("一键分解：包裹里 " + n + " 把武器全部熔炼 → 金币 +" + g, "loot");
-  toast("一键分解 " + n + " 把武器，金币 +" + g);
+  logLine("智能分解：分解 " + melt.length + " 把（基础攻击 ≤ 当前装备基础攻击 " + curBase + "）→ 金币 +" + g + "；保留 " + keep.length + " 把基础攻击更高的武器。", "loot");
+  toast("智能分解 " + melt.length + " 把，金币 +" + g + "，保留 " + keep.length + " 把");
   renderTop();
 };
 $("btn-story").onclick = function(){ playDialogue(STAGES[0].pre, null); };
@@ -1954,6 +2363,11 @@ function collectSaveData(){
     discovered: JSON.parse(JSON.stringify(S.discovered || {})),
     ults: JSON.parse(JSON.stringify(S.ults || {})),
     stage: S.stage, maxStage: S.maxStage, cleared: S.cleared, kills: S.kills,
+    potential: S.potential || 0, alloc: S.alloc || { atk:0, hp:0, crit:0, def:0 },
+    pets: JSON.parse(JSON.stringify(S.pets || {})), activePet: S.activePet || null,
+    soul: S.soul || 0, petfood: S.petfood || 0,
+    skillGemBag: JSON.parse(JSON.stringify(S.skillGemBag || [])),
+    skillGemsSeen: JSON.parse(JSON.stringify(S.skillGemsSeen || {})),
     uid: uid
   };
 }
@@ -1984,11 +2398,11 @@ function isValidAffix(a){
 }
 function isValidGem(g){
   if (!g || typeof g !== "object") return false;
-  if (typeof g.tier !== "number" || g.tier < 1 || g.tier > 5 || Math.floor(g.tier) !== g.tier) return false;
+  if (typeof g.tier !== "number" || g.tier < 1 || g.tier > 10 || Math.floor(g.tier) !== g.tier) return false;
   if (typeof g.atk !== "number" || typeof g.el !== "string" || !ELEMENTS.hasOwnProperty(g.el)) return false;
   if (g.crit !== undefined && typeof g.crit !== "number") return false;
   /* 宝石名只能是游戏生成的固定格式：（属性纹|无瑕）宝石·Ⅰ~Ⅴ阶，且与属性/阶数对得上 */
-  var expect = (g.el === "none" ? "无瑕" : ELEMENTS[g.el].name + "纹") + "宝石·" + ["Ⅰ","Ⅱ","Ⅲ","Ⅳ","Ⅴ"][g.tier - 1] + "阶";
+  var expect = (g.el === "none" ? "无瑕" : ELEMENTS[g.el].name + "纹") + "宝石·" + GEM_TIER_NAMES[g.tier - 1] + "阶";
   if (g.name !== expect) return false;
   return true;
 }
@@ -2019,6 +2433,10 @@ function isValidWeapon(w){
   if (w.isUltimate){
     var ultDef = ULTIMATES[w.type];
     if (!ultDef || w.name !== ultDef.name) return false;
+  }
+  if (w.skillGem !== undefined && w.skillGem !== null){
+    var sgd = skillGemDef(w.skillGem.key);
+    if (!sgd || w.skillGem.name !== sgd.name || w.skillGem.el !== sgd.el) return false;
   }
   return true;
 }
@@ -2056,6 +2474,36 @@ function parseSaveCode(raw){
   }
   if (typeof data.stage !== "number" || data.stage < 1 || typeof data.maxStage !== "number" || data.maxStage < 1) return null;
   if (typeof data.cleared !== "number" || typeof data.kills !== "number") return null;
+  if (data.potential !== undefined && (typeof data.potential !== "number" || data.potential < 0)) return null;
+  if (data.alloc !== undefined){
+    if (!data.alloc || typeof data.alloc !== "object" || Array.isArray(data.alloc)) return null;
+    var aks = ["atk","hp","crit","def"];
+    for (var ai2 = 0; ai2 < aks.length; ai2++){ if (data.alloc[aks[ai2]] !== undefined && (typeof data.alloc[aks[ai2]] !== "number" || data.alloc[aks[ai2]] < 0)) return null; }
+  }
+  if (data.skillGemBag !== undefined){
+    if (!Array.isArray(data.skillGemBag)) return null;
+    for (var sgi2 = 0; sgi2 < data.skillGemBag.length; sgi2++){
+      var sgx = data.skillGemBag[sgi2], sgd3 = sgx && skillGemDef(sgx.key);
+      if (!sgd3 || sgx.name !== sgd3.name || sgx.el !== sgd3.el) return null;
+    }
+  }
+  if (data.pets !== undefined){
+    if (!data.pets || typeof data.pets !== "object" || Array.isArray(data.pets)) return null;
+    for (var pk in data.pets){
+      if (PET_KEYS.indexOf(pk) < 0) return null;
+      var pv = data.pets[pk];
+      if (typeof pv === "number"){ if (pv < 0 || pv > 5) return null; }
+      else if (pv && typeof pv === "object" && !Array.isArray(pv)){
+        if (typeof pv.stars !== "number" || pv.stars < 1 || pv.stars > 5) return null;
+        if (pv.lv !== undefined && (typeof pv.lv !== "number" || pv.lv < 1 || pv.lv > 300)) return null;
+        if (pv.exp !== undefined && (typeof pv.exp !== "number" || pv.exp < 0)) return null;
+        if (pv.brk !== undefined && (typeof pv.brk !== "number" || pv.brk < 0 || pv.brk > 50)) return null;
+      } else return null;
+    }
+  }
+  if (data.soul !== undefined && (typeof data.soul !== "number" || data.soul < 0)) return null;
+  if (data.petfood !== undefined && (typeof data.petfood !== "number" || data.petfood < 0)) return null;
+  if (data.activePet !== undefined && data.activePet !== null && PET_KEYS.indexOf(data.activePet) < 0) return null;
   return data;
 }
 function applySaveData(data){
@@ -2076,6 +2524,21 @@ function applySaveData(data){
   S.maxStage = Math.max(Math.floor(data.maxStage), S.stage);
   S.cleared = Math.max(0, Math.floor(data.cleared));
   S.kills = Math.max(0, Math.floor(data.kills));
+  S.alloc = { atk:0, hp:0, crit:0, def:0 };
+  if (data.alloc) ["atk","hp","crit","def"].forEach(function(k){ if (typeof data.alloc[k] === "number") S.alloc[k] = Math.max(0, Math.floor(data.alloc[k])); });
+  var allocSum = S.alloc.atk + S.alloc.hp + S.alloc.crit + S.alloc.def;
+  S.potential = (typeof data.potential === "number") ? Math.max(0, Math.floor(data.potential)) : Math.max(0, (S.lv - 1) * 5 - allocSum);
+  S.pets = {};
+  if (data.pets) PET_KEYS.forEach(function(k){
+    var v = data.pets[k];
+    if (typeof v === "number" && v > 0) S.pets[k] = { stars: clamp(Math.floor(v), 1, 5), lv: 1, exp: 0, brk: 0 };
+    else if (v && typeof v === "object") S.pets[k] = { stars: clamp(Math.floor(v.stars) || 1, 1, 5), lv: Math.max(1, Math.floor(v.lv) || 1), exp: Math.max(0, Math.floor(v.exp) || 0), brk: Math.max(0, Math.floor(v.brk) || 0) };
+  });
+  S.activePet = (data.activePet && S.pets[data.activePet]) ? data.activePet : null;
+  S.soul = (typeof data.soul === "number") ? Math.max(0, Math.floor(data.soul)) : 0;
+  S.petfood = (typeof data.petfood === "number") ? Math.max(0, Math.floor(data.petfood)) : 0;
+  S.skillGemBag = Array.isArray(data.skillGemBag) ? data.skillGemBag : [];
+  S.skillGemsSeen = (data.skillGemsSeen && typeof data.skillGemsSeen === "object" && !Array.isArray(data.skillGemsSeen)) ? data.skillGemsSeen : {};
   S.hp = (typeof data.hp === "number" && data.hp > 0) ? Math.min(data.hp, maxHp()) : maxHp();
   /* uid 续上，避免新掉落与旧武器/宝石 id 撞号 */
   var maxId = typeof data.uid === "number" ? data.uid : 1;
@@ -2089,7 +2552,7 @@ function applySaveData(data){
   S.auto = false; S.idle = false;
   $("btn-auto").textContent = "自动战斗：关"; $("btn-auto").className = "";
   $("btn-idle").textContent = "挂机：关"; $("btn-idle").className = "";
-  B.foe = null; B.killsInStage = 0; B.skillCd = 0; B.foeStatus = null; B.gate = null; B.paused = true;
+  B.foe = null; B.killsInStage = 0; B.skillCd = 0; B.sgCd = 0; B.idleStreak = 0; B.foeStatus = null; B.gate = null; B.paused = true; B.petTurn = 0;
   pendingLoot = null; pendingAfterBoss = null; dlgQueue = []; dlgCb = null;
   $("loot-overlay").classList.remove("open");
   $("msg-overlay").classList.remove("open");
@@ -2158,7 +2621,7 @@ function renderCodex(){
       "<td>" + c1[i].toFixed(1) + "%</td><td>" + c6[i].toFixed(1) + "%</td><td>" + c12[i].toFixed(1) + "%</td></tr>";
   }).join("");
   $("codex-rarity").innerHTML = '<table class="codex-table"><tr><th>品质</th><th>攻击倍率</th><th>宝石孔</th><th>第1关</th><th>第6关</th><th>第12关</th></tr>' + rows + "</table>" +
-    '<div class="codex-note">Boss 掉率在此基础上整体上移；第 7 关起 Boss 必出史诗以上极品，第 8 关起有概率出至强武器 / 超级极品。凡品从约五成掉率一路降到一成左右——低级装备随关卡推进明显减少。</div>';
+    '<div class="codex-note">Boss 掉率在此基础上整体上移；第 7 关起 Boss 必出史诗以上极品，第 8 关起有概率出至强武器 / 超级极品。凡品从约五成掉率一路降到一成左右——低级装备随关卡推进明显减少。传说与神话已经下调：神话约为原先的一半、传说约降三分之一，腾出的概率回流到凡品与精良；至强武器爆率同步下调（第 8 关起 5% · 第 10 关起 8% · 深渊 12%）。</div>';
   $("codex-wlv").innerHTML = "每把武器生成时自带等级（1~100）：<b>基础攻击 ≈（6 + 武器等级 × 2.7）× 品质倍率</b>，再叠加强化与宝石。参考：Lv.1 凡品约 9 攻、Lv.10 稀有约 59 攻、Lv.20 传说约 198 攻、Lv.40 神话约 513 攻。关卡越深、品质越高，掉落的武器等级越高；至强武器等级还会额外 +8 起步。超级极品在数值 ×1.25 之外，还带<b>附加效果</b>（吸血、追击、爆裂、暴伤、减伤、技能冷却、金币加成等），换上后战斗中立即生效。";
   $("codex-ults").innerHTML = WTYPES.map(function(t){
     var def = ULTIMATES[t.key];
@@ -2178,6 +2641,23 @@ function renderCodex(){
   $("codex-skills").innerHTML = '<table class="codex-table"><tr><th>技能</th><th>属性</th><th>冷却</th><th>效果</th></tr>' + SKILLS.map(function(s){
     return "<tr><td>" + s.name + "</td><td>" + (s.el === "any" ? "通用" : ELEMENTS[s.el].name) + "</td><td>" + s.cd + " 秒</td><td style='text-align:left'>" + s.desc + "</td></tr>";
   }).join("") + "</table>";
+  if ($("codex-skillgems")) $("codex-skillgems").innerHTML = '<table class="codex-table"><tr><th>技能宝石</th><th>属性</th><th>冷却</th><th>效果</th><th>状态</th></tr>' + SKILL_GEMS.map(function(sg){
+    var ownedSg = (S.weapon.skillGem && S.weapon.skillGem.key === sg.key) || (S.skillGemBag || []).some(function(g){ return g.key === sg.key; });
+    var seenSg = ownedSg || !!(S.skillGemsSeen && S.skillGemsSeen[sg.key]);
+    return "<tr><td>💠 " + sg.name + "</td><td>" + ELEMENTS[sg.el].name + "</td><td>" + sg.cd + ' 秒</td><td style="text-align:left">' + sg.desc + "</td><td>" + (ownedSg ? "已拥有" : (seenSg ? "见过" : "未获得")) + "</td></tr>";
+  }).join("") + "</table>";
+  if ($("codex-monsters")){
+    var monNames = { slime:"蚀气史莱姆", wolf:"灰烬野狼", skeleton:"骷髅法师", bat:"影翼蝠妖", golem:"青苔石傀", imp:"小魔修" };
+    var mcells = MONSTER_KINDS.map(function(k){
+      return '<div class="codex-cell"><div class="cv">' + monsterSVG(k, false) + "</div><b>" + monNames[k] + '</b><br /><span style="color:var(--ink2)">普通怪物</span></div>';
+    }).join("");
+    var bossNames = ["魔修首领", "妖王", "魔君", "上古天魔"];
+    var bossRange = ["第 1–3 关", "第 4–6 关", "第 7–9 关", "第 10 关起 · 无尽深渊"];
+    for (var bi = 1; bi <= 4; bi++){
+      mcells += '<div class="codex-cell"><div class="cv">' + imgTag("boss-" + bi, 'alt="Boss ' + bossNames[bi - 1] + '"') + '</div><b style="color:var(--red)">Boss · ' + bossNames[bi - 1] + '</b><br /><span style="color:var(--ink2)">' + bossRange[bi - 1] + "</span></div>";
+    }
+    $("codex-monsters").innerHTML = mcells;
+  }
   $("codex-seen").innerHTML = '<table class="codex-table"><tr><th>品质</th><th>已见组合</th><th>进度</th></tr>' + RARITIES.map(function(r, i){
     var cnt = 0;
     for (var kk2 in S.discovered){ if (S.discovered[kk2] && parseInt(kk2.split("|")[0], 10) === i) cnt++; }
@@ -2203,6 +2683,383 @@ for (var ti = 0; ti < tabBtns.length; ti++){
   (function(b){ b.onclick = function(){ switchTab(b.getAttribute("data-tab")); }; })(tabBtns[ti]);
 }
 
+
+/* ============ 潜力点分配 ============ */
+var ALLOC_DEFS = [
+  { key:"atk", name:"攻击", per:"+3 / 点" },
+  { key:"hp", name:"生命", per:"+15 / 点" },
+  { key:"crit", name:"暴击率", per:"+0.3% / 点" },
+  { key:"def", name:"防御", per:"+2 / 点（每点抵挡 2 点伤害）" }
+];
+function allocPoint(key, delta){
+  if (!S.alloc) S.alloc = { atk:0, hp:0, crit:0, def:0 };
+  if (delta > 0){
+    if ((S.potential || 0) <= 0){ toast("潜力点不足：每升 1 级 +5 点"); return; }
+    S.alloc[key]++; S.potential--;
+  } else {
+    if (S.alloc[key] <= 0) return;
+    S.alloc[key]--; S.potential = (S.potential || 0) + 1;
+  }
+  if (S.hp > maxHp()) S.hp = maxHp();
+  renderTop();
+}
+function renderAlloc(){
+  var left = $("pot-left"); if (!left) return;
+  left.textContent = S.potential || 0;
+  var defEl = $("st-def"); if (defEl) defEl.textContent = S.alloc ? (S.alloc.def * 2) : 0;
+  var box = $("alloc-list"); box.innerHTML = "";
+  ALLOC_DEFS.forEach(function(d){
+    var row = document.createElement("div"); row.className = "alloc-row";
+    row.innerHTML = '<span class="an"><b>' + d.name + '</b><small>每点 ' + d.per + '</small></span><span class="av">' + (S.alloc ? S.alloc[d.key] : 0) + '</span>';
+    var minus = document.createElement("button"); minus.textContent = "−"; minus.title = "收回一点";
+    minus.onclick = function(){ allocPoint(d.key, -1); };
+    var plus = document.createElement("button"); plus.textContent = "+"; plus.className = "primary"; plus.title = "分配一点";
+    plus.onclick = function(){ allocPoint(d.key, 1); };
+    row.appendChild(minus); row.appendChild(plus);
+    box.appendChild(row);
+  });
+}
+
+/* ============ 技能宝石：镶嵌与自动释放 ============ */
+function renderSkillGems(){
+  var sock = $("sg-socket"); if (!sock) return;
+  var w = S.weapon;
+  if (w.skillGem){
+    var d = skillGemDef(w.skillGem.key);
+    sock.innerHTML = "";
+    var row = document.createElement("div"); row.className = "gem-item";
+    row.innerHTML = gemSVG(w.skillGem.el, 5, 30) + '<div class="gi"><b>💠 ' + escHtml(w.skillGem.name) + '</b>（' + ELEMENTS[w.skillGem.el].name + '）<br />' + (d ? escHtml(d.desc) + " · 冷却 " + d.cd + " 秒，战斗中自动释放" : "") + '</div>';
+    var un = document.createElement("button"); un.textContent = "卸下";
+    un.onclick = function(){ S.skillGemBag.push(S.weapon.skillGem); S.weapon.skillGem = null; B.sgCd = 0; logLine("卸下技能宝石，放回背包。"); renderTop(); };
+    row.appendChild(un); sock.appendChild(row);
+  } else {
+    sock.innerHTML = '<div class="empty-note">技能宝石孔空着——镶嵌一颗后，战斗中会按它的冷却自动释放附加技能。</div>';
+  }
+  var bag = $("sg-bag"); if (!bag) return;
+  bag.innerHTML = "";
+  if (!S.skillGemBag || !S.skillGemBag.length){ bag.innerHTML = '<div class="empty-note">还没有技能宝石。击败 Boss 有概率掉落（普通 Boss 3% · 深渊 Boss 5%）。</div>'; return; }
+  S.skillGemBag.slice().forEach(function(g){
+    var d2 = skillGemDef(g.key);
+    var row2 = document.createElement("div"); row2.className = "gem-item";
+    row2.innerHTML = gemSVG(g.el, 5, 30) + '<div class="gi"><b>💠 ' + escHtml(g.name) + '</b>（' + ELEMENTS[g.el].name + '）<br />' + (d2 ? escHtml(d2.desc) : "") + '</div>';
+    var btn = document.createElement("button"); btn.className = "primary"; btn.textContent = "镶嵌";
+    btn.onclick = function(){
+      var idx = S.skillGemBag.indexOf(g); if (idx < 0) return;
+      S.skillGemBag.splice(idx, 1);
+      if (S.weapon.skillGem) S.skillGemBag.push(S.weapon.skillGem);
+      S.weapon.skillGem = g; B.sgCd = 0;
+      if (!S.skillGemsSeen) S.skillGemsSeen = {};
+      S.skillGemsSeen[g.key] = true;
+      logLine("镶嵌技能宝石：「" + g.name + "」，战斗中将按冷却自动释放。", "good");
+      renderTop();
+    };
+    row2.appendChild(btn); bag.appendChild(row2);
+  });
+}
+function castSkillGem(){
+  var w = S.weapon; if (!w.skillGem || !foeAlive() || B.paused || B.gate) return;
+  var d = skillGemDef(w.skillGem.key); if (!d) return;
+  B.sgCd = d.cd;
+  var base = totalAtk();
+  var mult = d.mult * (petMatch() ? 1.5 : 1);
+  if (d.key === "sg_flame"){
+    playerHit(mult, "💠 技能宝石·烈焰斩", "flame");
+    if (foeAlive()) B.foeStatus = { kind:"burn", t:3, dps: base * 0.30 * (petMatch() ? 1.5 : 1), label:"燃烧" };
+  } else if (d.key === "sg_frost"){
+    playerHit(mult, "💠 技能宝石·寒霜新星", "frost");
+    if (foeAlive()) B.foeStatus = { kind:"freeze", t:2, label:"冻结" };
+  } else if (d.key === "sg_venom"){
+    playerHit(mult, "💠 技能宝石·剧毒蔓延", "venom");
+    if (foeAlive()) B.foeStatus = { kind:"poison", t:4, dps: base * 0.40 * (petMatch() ? 1.5 : 1), label:"中毒" };
+  } else if (d.key === "sg_holy"){
+    playerHit(mult, "💠 技能宝石·圣光审判", "holy");
+    var heal = Math.round(maxHp() * 0.15 * (petMatch() ? 1.5 : 1));
+    S.hp = Math.min(maxHp(), S.hp + heal);
+    floater("+" + heal, "#8be08b", "hero", "heal");
+    logLine("技能宝石圣光回复生命 +" + heal, "good");
+  } else {
+    playerHit(mult, "💠 技能宝石·雷霆万钧", "crush");
+  }
+  setTimeout(function(){ skillFX(d.fx); }, 150);
+}
+
+/* ============ 宝石合成 ============ */
+function renderGemSynth(){
+  var box = $("gem-synth"); if (!box) return;
+  box.innerHTML = "";
+  var allRow = document.createElement("div"); allRow.className = "gem-item";
+  allRow.innerHTML = '<div class="gi"><b>一键合成</b><br />把当前所有能合成的宝石按可合成数量一次合完（逐次按合成规则判定成败，失败消耗照旧），最后弹出汇总结果。</div>';
+  var ab = document.createElement("button"); ab.className = "primary"; ab.textContent = "一键合成全部";
+  ab.onclick = function(){ synthAll(); };
+  allRow.appendChild(ab); box.appendChild(allRow);
+  for (var t = 1; t <= 9; t++){
+    (function(t){
+      var target = t + 1, cost = 100 * target, rate = SYNTH_RATES[target];
+      var cnt = S.gemBag.filter(function(g){ return g.tier === t; }).length;
+      var row = document.createElement("div"); row.className = "gem-item";
+      row.innerHTML = gemSVG("none", t, 30) + '<div class="gi"><b>' + t + ' 级 → ' + target + ' 级宝石</b><br />同级宝石 ×10（现有 ' + cnt + '）+ 金币 ' + fmt(cost) + ' · 成功率 ' + rate + '%（失败全损）</div>';
+      var btn = document.createElement("button"); btn.className = "primary"; btn.textContent = "合成";
+      btn.disabled = cnt < 10 || S.gold < cost;
+      btn.onclick = function(){ doSynth(t); };
+      row.appendChild(btn); box.appendChild(row);
+    })(t);
+  }
+}
+function doSynth(t){
+  var target = t + 1, cost = 100 * target, rate = SYNTH_RATES[target];
+  var idxs = [];
+  for (var i = 0; i < S.gemBag.length && idxs.length < 10; i++) if (S.gemBag[i].tier === t) idxs.push(i);
+  if (idxs.length < 10){ toast("同级宝石不足 10 颗"); return; }
+  if (S.gold < cost){ toast("金币不足：合成需要 " + fmt(cost) + " 金币"); return; }
+  var firstEl = S.gemBag[idxs[0]].el;
+  for (var j = idxs.length - 1; j >= 0; j--) S.gemBag.splice(idxs[j], 1);
+  S.gold -= cost;
+  if (Math.random() * 100 < rate){
+    var g = makeGem(target, firstEl);
+    S.gemBag.push(g);
+    logLine("宝石合成成功！10 颗 " + t + " 级宝石 + " + fmt(cost) + " 金币 → 「" + g.name + "」（攻击 +" + g.atk + "）", "good");
+    toast("合成成功：" + g.name);
+  } else {
+    logLine("宝石合成失败……10 颗 " + t + " 级宝石与 " + fmt(cost) + " 金币全部消耗（本次成功率 " + rate + "%）。", "bad");
+    toast("合成失败，材料已消耗");
+  }
+  renderTop();
+}
+/* 一键合成：从低阶到高阶反复尝试，直到没有一组满足「同级 ×10 且金币足够」；新合出的宝石可继续参与更高阶合成 */
+function synthAll(){
+  var attempts = 0, ok = 0, spent = 0, got = [];
+  var progress = true;
+  while (progress){
+    progress = false;
+    for (var t = 1; t <= 9; t++){
+      var target = t + 1, cost = 100 * target, rate = SYNTH_RATES[target];
+      while (true){
+        var idxs = [];
+        for (var i = 0; i < S.gemBag.length && idxs.length < 10; i++) if (S.gemBag[i].tier === t) idxs.push(i);
+        if (idxs.length < 10 || S.gold < cost) break;
+        var firstEl = S.gemBag[idxs[0]].el;
+        for (var j = idxs.length - 1; j >= 0; j--) S.gemBag.splice(idxs[j], 1);
+        S.gold -= cost; spent += cost; attempts++;
+        if (Math.random() * 100 < rate){ var g = makeGem(target, firstEl); S.gemBag.push(g); ok++; got.push(g.name); }
+        progress = true;
+      }
+    }
+  }
+  if (!attempts){ toast("没有可合成的：需要同级宝石 ×10 且金币足够"); return; }
+  logLine("一键合成：共尝试 " + attempts + " 次，成功 " + ok + " 次，消耗金币 " + fmt(spent) + "。", ok ? "good" : "bad");
+  showMsg("一键合成结果", "共尝试 <b>" + attempts + "</b> 次合成：成功 <b>" + ok + "</b> 次，失败 " + (attempts - ok) + " 次（失败的宝石与金币已按合成规则消耗），共消耗金币 <b>" + fmt(spent) + "</b>。" + (got.length ? "<br />合成得到：" + got.map(escHtml).join("、") : "<br />这次没有合成出新宝石。"));
+  renderTop();
+}
+
+/* ============ 商店 ============ */
+var SHOP_ITEMS = [
+  { key:"stones", name:"强化石", price:50, desc:"强化武器用；熔炼武器也可获得" },
+  { key:"swap", name:"换灵石", price:300, desc:"修改属性用：10 级后换属性消耗 3 颗；Boss 也会掉落" },
+  { key:"potions", name:"药水", price:50, desc:"战斗中使用，回复 45% 生命" },
+  { key:"petfood", name:"灵兽口粮", price:100, desc:"在宝宝页喂给宝宝：+100 宝宝经验" },
+  { key:"petbox", name:"宝宝礼盒", price:500, desc:"购买后立即开启：3% 开出宝宝（冰/火/光/毒均等）" }
+];
+function renderShop(){
+  var box = $("shop-list"); if (!box) return;
+  box.innerHTML = "";
+  SHOP_ITEMS.forEach(function(it){
+    var row = document.createElement("div"); row.className = "shop-item";
+    var own = it.key === "petbox" ? "" : "（现有 " + fmt(S[it.key]) + "）";
+    row.innerHTML = '<div class="si"><b>' + it.name + '</b>' + own + '<small>' + it.desc + '</small></div><span class="price">' + it.price + ' 金币</span>';
+    var b1 = document.createElement("button"); b1.className = "primary"; b1.textContent = it.key === "petbox" ? "购买并开启" : "买 1 个";
+    b1.onclick = function(){ buyShop(it.key, 1); };
+    row.appendChild(b1);
+    if (it.key !== "petbox"){
+      var b10 = document.createElement("button"); b10.textContent = "买 10 个";
+      b10.onclick = function(){ buyShop(it.key, 10); };
+      row.appendChild(b10);
+    }
+    box.appendChild(row);
+  });
+  var gshop = $("gem-shop");
+  if (gshop){
+    gshop.innerHTML = "";
+    for (var gt = 1; gt <= 5; gt++){
+      (function(gt){
+        var price = 100 * Math.pow(3, gt - 1);
+        var row = document.createElement("div"); row.className = "shop-item";
+        var opts = EL_KEYS.concat(["none"]).map(function(e){ return '<option value="' + e + '"' + (gemShopSel[gt] === e ? " selected" : "") + ">" + ELEMENTS[e].name + "属性</option>"; }).join("");
+        row.innerHTML = gemSVG(gemShopSel[gt], gt, 30) + '<div class="si"><b>' + GEM_TIER_NAMES[gt - 1] + '阶宝石</b><small>可选属性；攻击 / 暴击数值按该阶随机生成，买完直接进宝石背包</small></div><select data-gemtier="' + gt + '" aria-label="选择宝石属性">' + opts + '</select><span class="price">' + fmt(price) + ' 金币</span>';
+        var bb = document.createElement("button"); bb.className = "primary"; bb.textContent = "购买";
+        bb.onclick = function(){ buyGem(gt); };
+        row.appendChild(bb);
+        gshop.appendChild(row);
+      })(gt);
+    }
+    var sels = gshop.querySelectorAll("select[data-gemtier]");
+    for (var si2 = 0; si2 < sels.length; si2++){
+      (function(selEl){
+        selEl.onchange = function(){ gemShopSel[parseInt(selEl.getAttribute("data-gemtier"), 10)] = selEl.value; renderShop(); };
+      })(sels[si2]);
+    }
+  }
+}
+function buyShop(key, n){
+  var it = null;
+  SHOP_ITEMS.forEach(function(x){ if (x.key === key) it = x; });
+  var cost = it.price * n;
+  if (S.gold < cost){ toast("金币不足：需要 " + fmt(cost) + " 金币"); return; }
+  S.gold -= cost;
+  if (key === "petbox"){ logLine("商店购买宝宝礼盒 ×1（" + cost + " 金币），正在开启……", "loot"); renderTop(); openPetBox(true); return; }
+  S[key] += n;
+  logLine("商店购买：" + it.name + " ×" + n + "，花费 " + fmt(cost) + " 金币。", "good");
+  toast(it.name + " +" + n);
+  renderTop();
+}
+/* 宝石商店：普通宝石 Ⅰ–Ⅴ阶按阶定价（100 起、每阶 ×3），可选属性；技能宝石不出售 */
+var gemShopSel = { 1:"fire", 2:"fire", 3:"fire", 4:"fire", 5:"fire" };
+function buyGem(tier){
+  var price = 100 * Math.pow(3, tier - 1);
+  if (S.gold < price){ toast("金币不足：购买 " + GEM_TIER_NAMES[tier - 1] + "阶宝石需要 " + fmt(price) + " 金币"); return; }
+  S.gold -= price;
+  var g = makeGem(tier, gemShopSel[tier]);
+  S.gemBag.push(g);
+  logLine("宝石商店购买：「" + g.name + "」（攻击 +" + g.atk + (g.crit ? " · 暴击 +" + g.crit + "%" : "") + "），花费 " + fmt(price) + " 金币，已放入宝石背包。", "good");
+  toast("已购买：" + g.name);
+  renderTop();
+}
+
+/* ============ 宝宝 ============ */
+function renderPets(){
+  var grid = $("pet-grid"); if (!grid) return;
+  var res = $("pet-res");
+  if (res) res.innerHTML = "灵兽口粮 ×<b>" + (S.petfood || 0) + "</b>（商店 100 金币/个，喂食 +100 经验） · 兽魂石 ×<b>" + (S.soul || 0) + "</b>（Boss 掉落，宝宝满级后突破用：上限 +10 级、专属技能伤害翻倍）";
+  grid.innerHTML = "";
+  PET_KEYS.forEach(function(k){
+    var p = PETS[k], r = petRec(k), owned = !!r, active = S.activePet === k;
+    var cell = document.createElement("div");
+    cell.className = "pet-cell" + (owned ? "" : " locked") + (active ? " active-pet" : "");
+    var starStr = owned ? ("★★★★★".slice(0, r.stars) + "☆☆☆☆☆".slice(0, 5 - r.stars)) : "未拥有";
+    var info = "";
+    if (owned){
+      var cap = petCap(r), need = petExpNeed(r.lv), atCap = r.lv >= cap;
+      info = "<br />Lv.<b>" + r.lv + "</b>" + (r.brk ? " · 突破 " + r.brk + " 次" : "") + " · 攻击 <b>" + petAtkVal(k) + "</b>" +
+        '<div class="meter exp" style="margin-top:5px"><i style="width:' + (atCap ? 100 : clamp(r.exp / need * 100, 0, 100)) + '%"></i></div>' +
+        '<span style="color:var(--ink2)">' + (atCap ? "已达等级上限 " + cap + " 级（人物等级 + 突破加成）" : "经验 " + Math.floor(r.exp) + " / " + need + " · 上限 " + cap + " 级") + "</span>" +
+        "<br /><span style='color:var(--ink2)'>专属技能：" + PET_SKILLS[k].name + "（出战时每 3 回合自动释放" + (r.brk ? "，突破加成伤害 ×" + Math.pow(2, r.brk) : "") + "）</span>" +
+        "<br /><span style='color:var(--ink2)'>同属性出战加成：人物伤害 +" + (30 + (r.stars - 1) * 5) + "% · 技能效果 +50%</span>";
+    } else {
+      info = "<br /><span style='color:var(--ink2)'>" + ELEMENTS[p.el].name + "属性 · 专属技能：" + PET_SKILLS[k].name + "<br />开宝宝礼盒有机会获得</span>";
+    }
+    cell.innerHTML = '<div class="pv">' + petSVG(k) + '</div><b>' + p.name + '</b><br /><span class="stars">' + starStr + "</span>" + info;
+    var btnRow = document.createElement("div");
+    btnRow.style.cssText = "display:flex; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:7px";
+    if (!owned){
+      var b0 = document.createElement("button"); b0.textContent = "未拥有"; b0.disabled = true;
+      btnRow.appendChild(b0);
+    } else {
+      var b1 = document.createElement("button");
+      if (active){
+        b1.textContent = "出战中 · 点击休息";
+        b1.onclick = function(){ S.activePet = null; B.petTurn = 0; logLine(p.name + " 休息了，宝宝参战与加成暂停。"); renderTop(); };
+      } else {
+        b1.textContent = "带它出战"; b1.className = "primary";
+        b1.onclick = function(){
+          S.activePet = k; B.petTurn = 0;
+          logLine(p.name + " 出战！它会站在沈砚身旁一起战斗。" + (petMatch() ? "与人物同为「" + ELEMENTS[p.el].name + "」属性，加成生效：伤害 +" + Math.round(petDmgPct() * 100) + "%、技能效果 +50%。" : "它与人物当前属性不同，同属性加成暂不生效（参战与升级不受影响）。"), "good");
+          renderTop();
+        };
+      }
+      btnRow.appendChild(b1);
+      var atCap2 = r.lv >= petCap(r);
+      var bf = document.createElement("button");
+      bf.textContent = "喂食（+100 经验）";
+      bf.disabled = (S.petfood || 0) <= 0 || atCap2;
+      bf.title = atCap2 ? "已达等级上限：先突破，或等人物升级提高上限" : "消耗灵兽口粮 ×1（现有 " + (S.petfood || 0) + "，商店 100 金币/个）";
+      bf.onclick = function(){
+        if ((S.petfood || 0) <= 0 || r.lv >= petCap(r)) return;
+        S.petfood--;
+        gainPetExp(k, 100);
+        logLine("喂「" + p.name + "」吃下灵兽口粮，经验 +100（剩余口粮 " + S.petfood + "）。", "good");
+        renderTop();
+      };
+      btnRow.appendChild(bf);
+      if (atCap2){
+        var bb = document.createElement("button");
+        bb.className = "primary";
+        bb.textContent = "突破（兽魂石 ×1）";
+        bb.disabled = (S.soul || 0) <= 0;
+        bb.title = "现有兽魂石 " + (S.soul || 0) + "（Boss 掉落）；突破后等级上限 +10、专属技能伤害翻倍";
+        bb.onclick = function(){
+          if ((S.soul || 0) <= 0) return;
+          S.soul--;
+          r.brk = (r.brk || 0) + 1;
+          logLine("「" + p.name + "」突破成功！等级上限提升到 " + petCap(r) + " 级，专属技能「" + PET_SKILLS[k].name + "」伤害翻倍。", "loot");
+          toast(p.name + " 突破！上限 " + petCap(r) + " 级");
+          renderTop();
+        };
+        btnRow.appendChild(bb);
+      }
+    }
+    cell.appendChild(btnRow);
+    grid.appendChild(cell);
+  });
+}
+
+var pendingPetDup = null;
+function openPetBox(prepaid){
+  if (!prepaid){
+    if (S.gold < 500){ toast("金币不足：宝宝礼盒 500 金币/个"); return; }
+    S.gold -= 500;
+  }
+  if (Math.random() >= 0.03){
+    S.gold += 30;
+    logLine("开启宝宝礼盒：没有开出宝宝（开出概率 3%），返 30 金币安慰奖。");
+    toast("没开出宝宝，返 30 金币安慰奖");
+    renderTop();
+    return;
+  }
+  var k = pick(PET_KEYS), p = PETS[k];
+  if (!S.pets) S.pets = {};
+  var existing = petRec(k);
+  if (!existing){
+    S.pets[k] = { stars: 1, lv: 1, exp: 0, brk: 0 };
+    if (!S.activePet) S.activePet = k;
+    logLine("🎉 宝宝礼盒开出宝宝：「" + p.name + "」（1 星）！" + (S.activePet === k ? "已自动出战。" : ""), "loot");
+    toast("🎉 开出宝宝：" + p.name);
+    showMsg("开出宝宝！", "宝宝礼盒开出了 <b>" + p.name + "</b>（" + ELEMENTS[p.el].name + "属性，1 星，Lv.1）！<br />它会跟随出战：人物攻击后追加一击、每 3 回合放专属技能「" + PET_SKILLS[k].name + "」，战斗胜利分经验升级，还能喂食、升星、突破。出战且与人物属性相同时：对应属性伤害 +30%，技能效果 +50%。去宝宝页可切换出战宝宝。");
+  } else if (existing.stars >= 5){
+    S.gold += 300;
+    logLine("又开出「" + p.name + "」，但它已满 5 星，自动转为 300 金币。", "loot");
+    toast("宝宝已满星，转为 300 金币");
+  } else {
+    pendingPetDup = k;
+    B.paused = true;
+    $("petdup-text").innerHTML = "礼盒又开出了 <b>" + p.name + "</b>（当前 " + existing.stars + " 星，Lv." + existing.lv + "）。二选一：给它升 1 星（每星额外 +5% 属性伤害，最高 5 星），或换 300 金币。";
+    $("petdup-overlay").classList.add("open");
+  }
+  renderTop();
+}
+$("btn-pet-box").onclick = function(){ openPetBox(false); };
+$("petdup-star").onclick = function(){
+  if (pendingPetDup){
+    var pr = petRec(pendingPetDup);
+    if (pr) pr.stars = Math.min(5, pr.stars + 1);
+    logLine("「" + PETS[pendingPetDup].name + "」升到 " + (pr ? pr.stars : "?") + " 星！属性伤害加成提升。", "good");
+    toast(PETS[pendingPetDup].name + " 升星 → " + (pr ? pr.stars : "") + " 星");
+  }
+  pendingPetDup = null;
+  $("petdup-overlay").classList.remove("open");
+  B.paused = false;
+  renderTop();
+};
+$("petdup-gold").onclick = function(){
+  if (pendingPetDup){
+    S.gold += 300;
+    logLine("重复宝宝「" + PETS[pendingPetDup].name + "」转为 300 金币。", "loot");
+    toast("+300 金币");
+  }
+  pendingPetDup = null;
+  $("petdup-overlay").classList.remove("open");
+  B.paused = false;
+  renderTop();
+};
+
 /* ============ 主循环 ============ */
 setInterval(function(){
   if (B.paused) return;
@@ -2219,6 +3076,8 @@ setInterval(function(){
     }
   }
   if (B.skillCd > 0){ B.skillCd = Math.max(0, B.skillCd - 0.25); renderSkillBtn(); }
+  if (B.sgCd > 0) B.sgCd = Math.max(0, B.sgCd - 0.25);
+  else if (S.weapon.skillGem && foeAlive()) castSkillGem();
   if (B.foeStatus && foeAlive()){
     B.foeStatus.t -= 0.25;
     if ((B.foeStatus.kind === "burn" || B.foeStatus.kind === "poison") && B.foeStatus.t > 0){
@@ -2239,7 +3098,19 @@ setInterval(function(){
 setInterval(function(){ if (!B.paused && foeAlive() && (S.auto || S.idle)) playerHit(1, null); }, 880);
 setInterval(function(){ if (!B.paused) foeHit(); }, 1250);
 
+/* 宝石筛选 / 一键卸下 / 详情弹窗接线 */
+(function(){
+  var ft = $("gem-f-tier"), fe = $("gem-f-el"), fs = $("gem-f-sort");
+  if (ft) ft.onchange = function(){ gemFilter.tier = parseInt(ft.value, 10) || 0; renderGemBag(); };
+  if (fe) fe.onchange = function(){ gemFilter.el = fe.value; renderGemBag(); };
+  if (fs) fs.onchange = function(){ gemFilter.sort = fs.value; renderGemBag(); };
+  var un = $("btn-gem-unload"); if (un) un.onclick = function(){ unloadAllGems(); };
+  var dc = $("gem-d-close"); if (dc) dc.onclick = function(){ $("gem-overlay").classList.remove("open"); };
+  var ds = $("gem-d-socket"); if (ds) ds.onclick = function(){ if (gemDetail){ socketBestGem(gemDetail.el, gemDetail.tier); $("gem-overlay").classList.remove("open"); } };
+})();
+
 /* ============ 初始化 ============ */
+normalizePets();
 S.hp = maxHp();
 $("hero-fig-in").innerHTML = heroSVG();
 $("hero-portrait").innerHTML = heroSVG();
