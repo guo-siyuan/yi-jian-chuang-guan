@@ -63,8 +63,8 @@
       .card h2 .sub{ font-family:"Noto Sans SC",sans-serif; font-size:.78rem; color:var(--ink2); font-weight:500; margin-left:6px; }
 
       /* 关卡条 */
-      .stage-strip{ display:flex; gap:6px; overflow-x:auto; padding:4px 2px 8px; scrollbar-width:thin; }
-      .stage-btn{ flex:0 0 auto; min-width:64px; text-align:center; border-radius:9px; padding:6px 8px; line-height:1.25; }
+      .stage-strip{ display:flex; flex-wrap:wrap; gap:6px; max-height:336px; overflow-y:auto; overflow-x:hidden; align-content:flex-start; padding:4px 2px 8px; scrollbar-width:thin; }
+      .stage-btn{ flex:1 1 148px; min-width:132px; text-align:center; border-radius:9px; padding:6px 8px; line-height:1.25; }
       .stage-btn .sn{ display:block; font-size:.7rem; color:var(--ink2); }
       .stage-btn.cur{ border-color:var(--gold); box-shadow:0 0 0 1px var(--gold) inset; font-weight:800; }
       .stage-btn.done{ opacity:.75; }
@@ -338,6 +338,11 @@
       .premium-tag{ display:inline-block; background:#d63c2f; color:#fff; font-weight:900; font-size:.74rem; border-radius:5px; padding:1px 7px; margin-left:5px; vertical-align:2px; animation:glowPulse 1.2s ease-in-out infinite; }
       .super-tag{ display:inline-block; background:linear-gradient(90deg,#d63c2f,#e07b1f,#c08f00); color:#fff; font-weight:900; font-size:.78rem; border-radius:5px; padding:2px 9px; margin-left:5px; vertical-align:2px; box-shadow:0 0 12px rgba(224,123,31,.65); animation:glowPulse 1s ease-in-out infinite; }
       .ult-tag{ display:inline-block; background:#23211c; color:#ffd94e; border:1px solid #ffd94e; font-weight:900; font-size:.74rem; border-radius:5px; padding:1px 7px; margin-left:5px; vertical-align:2px; }
+      .final-tag{ display:inline-block; background:linear-gradient(90deg,#7a1408,#c22e12); color:#ffe9b0; border:1px solid #ff8a5c; font-weight:900; font-size:.74rem; border-radius:5px; padding:1px 7px; margin-left:5px; vertical-align:2px; box-shadow:0 0 10px rgba(255,90,40,.55); }
+      .ult-flash{ position:absolute; inset:0; z-index:8; display:flex; align-items:center; justify-content:center; pointer-events:none; opacity:0; background:radial-gradient(ellipse at center, rgba(255,120,50,.55), rgba(140,10,40,.38) 58%, transparent 78%); }
+      .ult-flash .uf-in{ font-family:"Noto Serif SC",serif; font-weight:900; font-size:2.5rem; letter-spacing:.32em; text-indent:.32em; color:#ffe9b0; text-shadow:0 0 26px #ff5a3c, 0 2px 8px rgba(0,0,0,.75); }
+      .ult-flash.show{ animation:ultFlashA .95s ease-out forwards; }
+      @keyframes ultFlashA{ 0%{ opacity:0; } 12%{ opacity:1; } 32%{ opacity:1; transform:scale(1.05); } 100%{ opacity:0; transform:scale(1.14); } }
       .reco-banner.super{ background:linear-gradient(135deg,#4a0f0f,#7a2b0a 55%,#5a4300); color:#fff3d6; border:2px solid #ffd94e; box-shadow:0 0 26px rgba(255,217,78,.55); text-align:center; }
       @media (prefers-color-scheme: light){ .reco-banner.super{ background:linear-gradient(135deg,#ffe9a8,#ffd0a0); color:#5a1a00; } }
       .reco-banner.super b{ font-size:1.22rem; letter-spacing:.04em; }
@@ -394,6 +399,7 @@
           <span class="res"><span class="dot" style="background:#7d8aa0"></span><span id="tb-stones">0</span><small>强化石</small></span>
           <span class="res"><span class="dot" style="background:#b07fd4"></span><span id="tb-swap">0</span><small>换灵石</small></span>
           <span class="res"><span class="dot" style="background:#d84b3a"></span><span id="tb-potion">0</span><small>药水</small></span>
+          <span class="res"><span class="dot" style="background:#ff8a5c"></span><span id="tb-ticket">0</span><small>深渊门票</small></span>
           <span class="res" style="margin-left:auto"><small>战力</small><span id="tb-power">0</span></span>
         </div>
       </div>
@@ -434,6 +440,7 @@
               <div class="fname" id="foe-name">—</div>
             </div>
             <div class="fx-layer" id="fx-layer"></div>
+            <div class="ult-flash" id="ult-flash"><div class="uf-in">毁天灭地</div></div>
             <div class="statusline" id="statusline"></div>
             <div class="start-gate" id="start-gate">
               <div class="sg-card">
@@ -466,8 +473,17 @@
         </section>
 
         <section class="card panel" id="panel-stages">
-          <h2>关卡 <span class="sub">击败本关所有怪物后挑战 Boss，通关解锁下一关；可回头刷已通关的关卡攒材料，点关卡即可前往</span></h2>
+          <h2>关卡 <span class="sub">主线共 100 关：击败本关所有怪物后挑战 Boss，通关解锁下一关，通关第 100 关后开启无尽深渊；可回头刷已通关的关卡攒材料，点关卡即可前往（列表可滚动）</span></h2>
           <div class="stage-strip" id="stage-strip"></div>
+          <div id="abyss-box" style="margin-top:14px; border:1px solid var(--line); border-radius:10px; padding:12px; background:var(--panel2)">
+            <div style="font-weight:800">🌌 无尽深渊 <span style="color:var(--ink2); font-weight:500; font-size:.8rem">通关主线第 100 关开启；每次进入消耗深渊门票 ×1（现有 <b id="abyss-tickets">0</b> 张：任意 Boss 15% 掉落 / 商店 200 金币购买）</span></div>
+            <div id="abyss-info" style="margin-top:6px; font-size:.9rem"></div>
+            <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap">
+              <button class="primary" id="btn-enter-abyss">进入深渊（消耗门票 ×1）</button>
+              <button id="btn-leave-abyss">离开深渊</button>
+            </div>
+            <div style="color:var(--ink2); font-size:.82rem; margin-top:8px">深渊每 20 层为一境：幽冥境（1–20）· 血煞境（21–40）· 九幽境（41–60）· 虚空境（61–80）· 混沌境（81–100），100 层后继续轮回深入、难度递增。深渊 Boss 有几率掉落全游戏仅 5 把的终极武器：5% 起、境数越高越高、最高 10%。</div>
+          </div>
         </section>
 
         <section class="card panel" id="panel-hero">
@@ -587,6 +603,9 @@
               <li>挂机模式（战斗页开启）：自动开战、自动攻击与放技能、低血量自动喝药、战败自动重来、通关自动前往下一关，掉落按上面的规则自动处理，放着就能刷。</li>
               <li>史诗及以上武器自带随机技能；武器属性与人物属性一致时触发「共鸣」：伤害 +25%，技能效果 +50%。</li>
               <li>Boss 必掉武器 + 必出稀有材料：换灵石 ×1、强化石一包、高阶宝石 ×1，每次都有。</li>
+              <li>深渊门票：任意 Boss 有 15% 几率掉落，商店 200 金币也能买；通关主线第 100 关后，在关卡页点「进入深渊」消耗 1 张进入，从已到达的前沿层继续，离开后再进要再耗 1 张。挂机通关第 100 关时若有门票会自动消耗 1 张直接进深渊继续推进。</li>
+              <li>无尽深渊每 20 层为一境：幽冥境（1–20）· 血煞境（21–40）· 九幽境（41–60）· 虚空境（61–80）· 混沌境（81–100），每境怪物、Boss 与背景都不同，100 层后继续轮回深入、难度递增。</li>
+              <li>终极武器：全游戏仅 5 把（剑 / 刀 / 杖 / 锤 / 扇各一），品阶高于至强，只出自深渊 Boss（5% 起、每高一境 +1%、最高 10%）；自带终极属性（攻击 +150% 等）与终极技能「毁天灭地」：装备后每 10 回合自动爆发，对当前敌人造成 500% 攻击伤害。</li>
               <li>第 7 关起 Boss 必出史诗以上极品武器；第 8 关起还有机会爆出五大至强武器与「超级极品」，掉落时会强提示推荐换上。</li>
               <li>属性在 10 级前可免费随机切换；10 级后锁定，需 3 颗换灵石才能更换。</li>
               <li>每升 10 级有等级奖励：随机宝石 + 换灵石 + 金币。</li>
@@ -622,6 +641,10 @@
           <div class="codex-note" id="codex-wlv"></div>
           <div style="font-weight:800; margin-top:14px">五大至强武器 <span style="color:var(--ink2); font-weight:500; font-size:.78rem">每种形态各有一把，全游戏最强；只出自第 8 关起的后期 Boss 与无尽深渊 Boss</span></div>
           <div class="codex-grid" id="codex-ults" style="grid-template-columns:repeat(auto-fill,minmax(128px,1fr))"></div>
+          <div style="font-weight:800; margin-top:14px">五大终极武器 <span style="color:var(--ink2); font-weight:500; font-size:.78rem">品阶高于至强，全游戏仅 5 把，只出自深渊 Boss（5% 起、境数越高越高、最高 10%）；每把自带终极属性与终极技能「毁天灭地」：每 10 回合对当前敌人造成 500% 攻击伤害</span></div>
+          <div class="codex-grid" id="codex-finals" style="grid-template-columns:repeat(auto-fill,minmax(128px,1fr))"></div>
+          <div style="font-weight:800; margin-top:16px">深渊五境 <span style="color:var(--ink2); font-weight:500; font-size:.78rem">每 20 层一境，各有专属怪物与 Boss；通关主线第 100 关后，凭深渊门票进入（每次消耗 1 张）</span></div>
+          <div class="codex-grid" id="codex-abyss" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))"></div>
           <div style="font-weight:800; margin-top:10px">武器类型图鉴</div>
           <div class="codex-grid" id="codex-types"></div>
           <div style="font-weight:800; margin-top:16px">技能图鉴 <span style="color:var(--ink2); font-weight:500; font-size:.78rem">史诗及以上武器随机自带，同属性共鸣时效果 +50%</span></div>
@@ -775,6 +798,7 @@ var PET_SKILLS = {
 };
 var PET_KEYS = ["ice","fire","light","poison"];
 var MONSTER_KINDS = ["slime","wolf","skeleton","bat","golem","imp"];
+var MAIN_STAGES = 100; /* 主线总关数：1–12 为手写剧情关，13–100 由 genStage 按规律生成，101 起为无尽深渊 */
 var STAGES = [
   { name:"灰烬村外", ch:1, mons:["灰烬野狼","蚀气史莱姆","游荡残骸"], boss:"灰烬狼王", mk:"wolf",
     pre:[["旁白","千年前，镇界神剑「衡天」折断，封印崩裂，蚀气溢出人间。灰烬村一夜成墟，只剩少年沈砚一人。"],
@@ -853,15 +877,66 @@ var STAGES = [
     post:[["无咎","不可能……本君筹谋千年……竟败在一介凡人手里……"],
           ["阿烬","界核碎了，蚀气在退。沈砚，我们……赢了。"],
           ["旁白","天门崩塌，蚀气消散。人间重见天光。灰烬村的废墟上，沈砚把衡天插回村口的土地——剑在人在，村子会重新长出来的。"],
-          ["阿烬","（轻声）故事还没完呢。界壁之外，还有更深的深渊……等你想打了，我们随时出发。（无尽深渊已开启）"]] }
+          ["阿烬","（轻声）故事还没完呢。界壁之外，还有更深的深渊……不过主线还长着——一路打通第 100 关，深渊之门才会开启。"]] }
 ];
-function endlessStage(n){
-  var idx = (n - 13) % STAGES.length;
-  var base = STAGES[idx];
-  var depth = Math.floor((n - 13) / STAGES.length) + 1;
-  return { name:"无尽深渊·" + base.name, ch: base.ch, mons: base.mons, boss: base.boss + "·深渊", mk: base.mk, pre:null, post:null, depth:depth };
+/* ============ 13–100 关生成：5 种主题（背景）循环 × 每 10 关换一档命名前缀，怪物 6 种循环组合，Boss 四档形象循环 ============ */
+var GEN_THEMES = [
+  { ch:1, places:["流云渡","听风崖","望舒原","归雁泽","栖凤坡","揽月汀","逐鹿原","临渊台"],
+    mons:["云魅","风隼妖","原上游魂","泽蛟","坡石魅","汀水鬼"],
+    bosses:["流云君","听风老祖","望舒妖后","归雁魔君"] },
+  { ch:2, places:["覆雪岭","寒潭口","冰河湾","雪葬原","寒风哨","冰泉窟","极夜冰原","寒鸦渡"],
+    mons:["雪魅","寒潭水鬼","冰牙妖","雪原狼妖","冻泉尸","极夜鸦妖"],
+    bosses:["覆雪狼皇","寒潭蛟王","冰河魔君","极夜雪魔"] },
+  { ch:3, places:["熔岩窟","火砂原","炎矿径","熔心井","赤矿场","焚火滩","火山口","熔炉坳"],
+    mons:["熔岩魔","火砂蝎","矿洞火蝠","炎魔兵","赤矿石傀","焚石妖"],
+    bosses:["熔心魔君","焚天炎魔","赤矿魔像王","火口魔龙"] },
+  { ch:2, places:["瘴雾沼","毒瘴林","腐沼泽","瘴气洼","毒藤谷","沼泽心","瘴雨林","腐毒洼"],
+    mons:["瘴毒蛙","毒藤妖","腐沼尸","瘴雾魅","毒瘴蜂","沼泽泥魔"],
+    bosses:["瘴母化身","毒瘴魔君","腐沼之王","万毒瘴君"] },
+  { ch:4, places:["天门阶","王座厅","四象祭坛","裂空桥","噬界门","钟塔顶","祭坛心","天门阙"],
+    mons:["天门守卫","王座禁卫","祭坛傀儡","裂空翼魔","噬界魔兵","钟塔石像"],
+    bosses:["天门守将","废王残魂","四象主傀","噬界先锋"] }
+];
+var GEN_DEC_PRE = ["", "残", "古", "幽", "荒", "玄", "暮", "苍", "寂", "绝"];
+var GEN_ROUND_T = ["", "·怒", "·狂", "·噬界", "·灭世"];
+function genStage(n){
+  var ti = (n - 1) % GEN_THEMES.length;
+  var th = GEN_THEMES[ti];
+  var decade = Math.floor((n - 1) / 10);
+  var cyc = Math.floor((n - 1) / 5);
+  var place = th.places[(cyc + decade * 3) % th.places.length];
+  var mi = (n + ti) % th.mons.length;
+  var mons = [th.mons[mi], th.mons[(mi + 2) % th.mons.length], th.mons[(mi + 4) % th.mons.length]];
+  var round = Math.floor((n - 13) / 20);
+  var boss = th.bosses[cyc % th.bosses.length] + (round > 0 ? GEN_ROUND_T[Math.min(round, GEN_ROUND_T.length - 1)] : "");
+  return { name: GEN_DEC_PRE[decade] + place, ch: th.ch, mons: mons, boss: boss, mk: MONSTER_KINDS[(n - 1) % MONSTER_KINDS.length], pre: null, post: null };
 }
-function stageData(n){ return n <= STAGES.length ? STAGES[n-1] : endlessStage(n); }
+/* ============ 无尽深渊：每 20 层一境，各有专属名 / 背景 / 怪物 / Boss；100 层后继续轮回深入 ============ */
+var ABYSS_REALMS = [
+  { name:"幽冥境", bg:"bg-palace", mons:["幽冥游魂","冥河水鬼","黄泉尸兵","幽冥蝠妖","冥府石傀","幽冥魔修"], bosses:["幽冥鬼王","冥河老祖","黄泉魔君"] },
+  { name:"血煞境", bg:"bg-lava",   mons:["血煞魔兵","血池妖蝠","煞气血魔","血煞石傀","血河游魂","血煞魔修"], bosses:["血煞魔君","血河妖王","煞血老祖"] },
+  { name:"九幽境", bg:"bg-bamboo", mons:["九幽毒尸","九幽瘴魔","幽毒妖蛙","九幽影蝠","九幽石傀","九幽魔修"], bosses:["九幽毒君","九幽瘴母","万毒幽王"] },
+  { name:"虚空境", bg:"bg-clouds", mons:["虚空游魂","虚空翼魔","虚空石傀","虚空魔兵","虚空影魔","虚空魔修"], bosses:["虚空魔君","虚空之主","裂空虚王"] },
+  { name:"混沌境", bg:"bg-snow",   mons:["混沌魔兵","混沌翼魔","混沌石傀","混沌毒魔","混沌游魂","混沌魔修"], bosses:["混沌魔君","混沌之主","鸿蒙魔祖"] }
+];
+function abyssRealmIdx(L){ return Math.min(4, Math.floor((L - 1) / 20)); }
+function abyssStage(L){
+  var ridx = abyssRealmIdx(L);
+  var realm = ABYSS_REALMS[ridx];
+  var mi = (L - 1 + ridx) % realm.mons.length;
+  var mons = [realm.mons[mi], realm.mons[(mi + 2) % realm.mons.length], realm.mons[(mi + 4) % realm.mons.length]];
+  var boss = realm.bosses[(L - 1) % realm.bosses.length];
+  if (L > 100) boss += "·轮回" + Math.ceil((L - 100) / 20);
+  return { name: realm.name, ch: (ridx % 4) + 1, bg: realm.bg, mons: mons, boss: boss, mk: MONSTER_KINDS[(L - 1) % MONSTER_KINDS.length], pre: null, post: null, abyss: L, realm: ridx };
+}
+/* 深渊 Boss 终极武器掉率：5% 起，每高一境 +1%，100 层后轮回再 +1%，上限 10% */
+function finalChance(L){ return Math.min(0.10, 0.05 + abyssRealmIdx(L) * 0.01 + (L > 100 ? 0.01 : 0)); }
+function stageData(n){
+  if (n <= STAGES.length) return STAGES[n - 1];
+  if (n <= MAIN_STAGES) return genStage(n);
+  return abyssStage(n - MAIN_STAGES);
+}
+function stageLabel(n){ return n > MAIN_STAGES ? "深渊第 " + (n - MAIN_STAGES) + " 层" : "第 " + n + " 关"; }
 
 /* ============ 工具 ============ */
 function $(id){ return document.getElementById(id); }
@@ -961,6 +1036,7 @@ function markDiscovered(w){
   if (!S.discovered) S.discovered = {};
   S.discovered[codexKey(w)] = true;
   if (w.isUltimate){ if (!S.ults) S.ults = {}; S.ults[w.type] = true; }
+  if (w.isFinal){ if (!S.finals) S.finals = {}; S.finals[w.type] = true; }
 }
 /* ============ 超级极品附加效果（词缀） ============ */
 /* 词缀字段：ls吸血率 crit暴击率 critDmg暴伤加成 swiftC/swiftM追击概率/倍率 burstC/burstM爆裂概率/倍率 boss对Boss加成 guard减伤 cd冷却缩减 gold金币加成 stunC眩晕概率 */
@@ -1015,11 +1091,35 @@ function genUltimate(stageLv){
   w.skill = { key: sk.key, name: sk.name, cd: sk.cd, desc: sk.desc, el: sk.el };
   return w;
 }
+/* ============ 五大终极武器：品阶高于至强，只出自深渊 Boss；每把自带终极属性 + 终极技能「毁天灭地」 ============ */
+var FINAL_WEAPONS = {
+  sword:  { name:"鸿蒙·开天神剑", typeName:"剑", sig:{ key:"fin_sword", name:"鸿蒙剑意", desc:"攻击 +150%（已计入基础攻击）· 暴击率 +10% · 暴击伤害 +100%", crit:0.10, critDmg:1.0 } },
+  blade:  { name:"鸿蒙·灭世魔刀", typeName:"刀", sig:{ key:"fin_blade", name:"灭世刀意", desc:"攻击 +150%（已计入基础攻击）· 暴击伤害 +100% · 普攻吸取伤害 12% 的生命", ls:0.12, critDmg:1.0 } },
+  staff:  { name:"鸿蒙·创世神杖", typeName:"法杖", sig:{ key:"fin_staff", name:"创世星陨", desc:"攻击 +150%（已计入基础攻击）· 暴击伤害 +100% · 普攻 30% 概率召唤星陨（额外 150% 伤害）", burstC:0.30, burstM:1.5, critDmg:1.0 } },
+  hammer: { name:"鸿蒙·碎虚神锤", typeName:"锤", sig:{ key:"fin_hammer", name:"碎虚镇压", desc:"攻击 +150%（已计入基础攻击）· 暴击伤害 +100% · 对 Boss 伤害 +40%", boss:0.40, critDmg:1.0 } },
+  fan:    { name:"鸿蒙·万象天扇", typeName:"扇", sig:{ key:"fin_fan", name:"万象疾风", desc:"攻击 +150%（已计入基础攻击）· 暴击伤害 +100% · 普攻 35% 概率追加一击（80% 伤害）", swiftC:0.35, swiftM:0.8, critDmg:1.0 } }
+};
+function genFinalWeapon(stageLv){
+  var missing = WTYPES.filter(function(t){ return !(S.finals && S.finals[t.key]); });
+  var type = (missing.length && Math.random() < 0.65) ? pick(missing) : pick(WTYPES);
+  var def = FINAL_WEAPONS[type.key];
+  var el = pick(EL_KEYS);
+  var wlv = clamp(Math.round(stageLv) + 10 + ri(0, 4), 10, 100);
+  var sig = { key:def.sig.key, name:def.sig.name, desc:def.sig.desc, ls:def.sig.ls||0, crit:def.sig.crit||0, critDmg:def.sig.critDmg||0, swiftC:def.sig.swiftC||0, swiftM:def.sig.swiftM||0, burstC:def.sig.burstC||0, burstM:def.sig.burstM||0, boss:def.sig.boss||0, guard:def.sig.guard||0, cd:def.sig.cd||0, gold:def.sig.gold||0, stunC:def.sig.stunC||0 };
+  var second = randomAffix([sig.key]);
+  var w = { id: uid++, type: type.key, typeName: type.name, el: el, rarity: 5, wlv: wlv,
+    baseAtk: Math.round(baseAtkForLevel(wlv, 5) * 3.25), enh: 0, gems: [], skill: null, stageLv: stageLv,
+    name: def.name, isFinal: true, super: true, affixes: [sig, second] };
+  var pool = SKILLS.filter(function(s){ return s.el === el || s.el === "any"; });
+  var sk = pick(pool);
+  w.skill = { key: sk.key, name: sk.name, cd: sk.cd, desc: sk.desc, el: sk.el };
+  return w;
+}
 /* Boss 武器：第 7 关起必出极品（史诗+）；第 8 关起有概率出至强武器 */
 function genBossWeapon(stageLv){
   var prog = S.stage;
   if (prog >= 8){
-    var ultChance = prog >= 13 ? 0.12 : (prog >= 10 ? 0.08 : 0.05);
+    var ultChance = prog > MAIN_STAGES ? 0.12 : (prog >= 10 ? 0.08 : 0.05);
     if (Math.random() < ultChance) return genUltimate(stageLv);
   }
   if (prog >= 7){
@@ -1046,6 +1146,7 @@ function genBossWeapon(stageLv){
 function isPremium(w){ return !!w && (w.rarity >= 4 || (w.rarity === 3 && S && S.weapon && weaponAtk(w) >= weaponAtk(S.weapon) * 1.15)); }
 function isSuperPremium(w){
   if (!w) return false;
+  if (w.isFinal) return true;
   if (w.isUltimate || w.super) return true;
   return w.rarity === 5 && S && S.weapon && weaponAtk(w) >= weaponAtk(S.weapon) * 1.4;
 }
@@ -1072,7 +1173,7 @@ var S = {
   stage: 1, maxStage: 1, cleared: 0, kills: 0,
   auto: false, idle: false, weaponBag: [], seenIntro: false, milestone: 0,
   potential: 0, alloc: { atk:0, hp:0, crit:0, def:0 },
-  soul: 0, petfood: 0,
+  soul: 0, petfood: 0, tickets: 0, abyssMax: 0, finals: {}, inAbyss: false,
   pets: {}, activePet: null, skillGemBag: [], skillGemsSeen: {}
 };
 S.weapon = { id: uid++, type:"sword", typeName:"剑", el:"none", rarity:0, wlv:1, baseAtk:9, enh:0, gems:[], skill:null, stageLv:1, name:"残锋·衡天（断）" };
@@ -1206,6 +1307,7 @@ function heroSVG(){
 }
 
 function sceneSVG(sd){
+  if (sd && sd.bg) return imgTag(sd.bg, 'alt=""');
   var name = (sd && sd.name) || "";
   var bg = "bg-clouds";
   if (/寒|冰|雪|潭/.test(name)) bg = "bg-snow";
@@ -1218,7 +1320,9 @@ function sceneSVG(sd){
 function monsterSVG(kind, boss){
   if (boss){
     var st = (typeof S !== "undefined" && S && S.stage) ? S.stage : 1;
-    var tier = st <= 3 ? 1 : (st <= 6 ? 2 : (st <= 9 ? 3 : 4));
+    var tier;
+    if (st <= 12) tier = st <= 3 ? 1 : (st <= 6 ? 2 : (st <= 9 ? 3 : 4));
+    else tier = ((st - 1) % 4) + 1; /* 13 关起 Boss 形象四档循环 */
     return imgTag("boss-" + tier, 'alt="Boss"');
   }
   return imgTag("monster-" + kind, 'alt="怪物"');
@@ -1231,10 +1335,16 @@ function monsterSVG(kind, boss){
 /* ============ 战斗状态 ============ */
 var B = {
   foe: null, killsInStage: 0, needKills: 5, isBoss: false,
-  paused: true, gate: null, skillCd: 0, sgCd: 0, idleStreak: 0, foeStatus: null, timers: []
+  paused: true, gate: null, skillCd: 0, sgCd: 0, idleStreak: 0, foeStatus: null, timers: [], turnCount: 0
 };
 function foeStats(stage, boss){
-  var hp = 26 * Math.pow(1.27, stage - 1) + stage * 12;
+  var hp;
+  if (stage <= 12){
+    hp = 26 * Math.pow(1.27, stage - 1) + stage * 12;
+  } else {
+    /* 13 关起外推：以第 12 关指数项为锚、每关 ×1.065 继续增长（原 1.27 指数到 100 关会膨胀到天文数字、根本打不动）；攻击延续原线性曲线，深渊层数同样计入 stage 继续递增 */
+    hp = 26 * Math.pow(1.27, 11) * Math.pow(1.065, stage - 12) + stage * 12;
+  }
   var atk = 4.5 + (stage - 1) * 2.1;
   if (boss){ hp = hp * 4.2 + 20; atk *= 1.4; }
   if (typeof B !== "undefined" && S.idle && S.stage >= 8 && B.idleStreak > 0){
@@ -1251,6 +1361,7 @@ function spawnFoe(){
   var name = boss ? sd.boss : pick(sd.mons);
   B.foe = { name: name, hp: st.hp, maxHp: st.hp, atk: st.atk, boss: boss, kind: boss ? sd.mk : pick(MONSTER_KINDS) };
   B.foeStatus = null;
+  B.turnCount = 0;
   renderFoe();
   logLine(boss ? "⚠ Boss 出现：" + name + "！" : "遭遇 " + name + "（" + (B.killsInStage + 1) + " / " + (B.needKills + 1) + "）", boss ? "bad" : "");
   if (boss && !B.paused) { /* boss 战直接继续 */ }
@@ -1280,6 +1391,7 @@ function renderTop(){
   $("tb-stones").textContent = fmt(S.stones);
   $("tb-swap").textContent = fmt(S.swap);
   $("tb-potion").textContent = S.potions;
+  var tkEl = $("tb-ticket"); if (tkEl) tkEl.textContent = fmt(S.tickets || 0);
   $("tb-power").textContent = fmt(powerScore());
   $("hp-txt").textContent = Math.max(0, Math.ceil(S.hp)) + " / " + maxHp();
   $("hp-bar").style.width = clamp(S.hp / maxHp() * 100, 0, 100) + "%";
@@ -1322,20 +1434,19 @@ function renderTop(){
     var wsl = $("hero-wslot"); if (wsl) wsl.innerHTML = weaponSVG(S.weapon, 78);
   }
   renderPetFig();
-  renderAlloc(); renderSkillGems(); renderShop(); renderPets();
+  renderAlloc(); renderSkillGems(); renderShop(); renderPets(); renderAbyss();
 }
 function renderStages(){
   var strip = $("stage-strip"); strip.innerHTML = "";
-  var total = Math.max(S.maxStage, STAGES.length > S.maxStage ? S.maxStage : S.maxStage);
-  var show = Math.max(S.maxStage, Math.min(STAGES.length, S.maxStage));
-  var count = S.cleared >= STAGES.length ? S.maxStage + 4 : show;
+  var count = MAIN_STAGES;
+  if (S.cleared >= MAIN_STAGES) count = Math.max(MAIN_STAGES, S.maxStage + 4);
   count = Math.max(count, S.stage);
   for (var n = 1; n <= count; n++){
     (function(n){
       var sd = stageData(n);
       var b = document.createElement("button");
-      b.className = "stage-btn" + (n === S.stage ? " cur" : "") + (n < S.maxStage || (n <= STAGES.length && S.cleared >= n) ? " done" : "") + (n > S.maxStage ? " locked" : "");
-      b.innerHTML = '<span class="sn">第 ' + n + ' 关</span>' + sd.name + '<br /><span class="bossmark">Boss：' + sd.boss + "</span>";
+      b.className = "stage-btn" + (n === S.stage ? " cur" : "") + (n < S.maxStage || (n <= MAIN_STAGES && S.cleared >= n) ? " done" : "") + (n > S.maxStage ? " locked" : "");
+      b.innerHTML = (n > MAIN_STAGES ? '<span class="sn">深渊第 ' + (n - MAIN_STAGES) + ' 层</span>' : '<span class="sn">第 ' + n + ' 关</span>') + sd.name + '<br /><span class="bossmark">Boss：' + sd.boss + "</span>";
       b.disabled = n > S.maxStage;
       b.onclick = function(){ selectStage(n); };
       strip.appendChild(b);
@@ -1344,14 +1455,52 @@ function renderStages(){
   var cur = strip.querySelector(".cur");
   if (cur) cur.scrollIntoView({ block:"nearest", inline:"nearest" });
 }
+/* ============ 深渊进出：每次进入消耗 1 张门票，从已到达的前沿层继续 ============ */
+function renderAbyss(){
+  var info = $("abyss-info"); if (!info) return;
+  var tk = $("abyss-tickets"); if (tk) tk.textContent = fmt(S.tickets || 0);
+  var frontier = Math.max(1, S.abyssMax || 1);
+  if (S.inAbyss && S.stage > MAIN_STAGES){
+    var L = S.stage - MAIN_STAGES;
+    info.innerHTML = "当前正在深渊第 <b>" + L + "</b> 层 · <b>" + ABYSS_REALMS[abyssRealmIdx(L)].name + "</b>（本层 Boss 终极武器掉率 " + Math.round(finalChance(L) * 100) + "%）。离开后再进入，需要再消耗 1 张门票。";
+  } else if (S.cleared >= MAIN_STAGES){
+    info.innerHTML = "深渊已开启：点「进入深渊」从前沿第 <b>" + frontier + "</b> 层 · <b>" + ABYSS_REALMS[abyssRealmIdx(frontier)].name + "</b> 继续（已到达最高 " + (S.abyssMax || 0) + " 层）。";
+  } else {
+    info.innerHTML = "尚未开启：先通关主线第 100 关（当前已通关 " + S.cleared + " 关）。可以先攒门票：任意 Boss 有 15% 几率掉落，商店 200 金币也能买。";
+  }
+  var be = $("btn-enter-abyss"), bl = $("btn-leave-abyss");
+  if (be) be.disabled = !!S.inAbyss;
+  if (bl) bl.disabled = !S.inAbyss;
+}
+function enterAbyss(){
+  if (S.cleared < MAIN_STAGES){ toast("先通关主线第 100 关，才能开启深渊"); return; }
+  if (S.inAbyss){ toast("已经在深渊之中了"); return; }
+  if ((S.tickets || 0) < 1){ toast("没有深渊门票：打 Boss 有 15% 几率掉落，或去商店花 200 金币买一张"); return; }
+  S.tickets--;
+  S.inAbyss = true;
+  var layer = Math.max(1, S.abyssMax || 1);
+  logLine("🎟 消耗深渊门票 ×1，进入深渊第 " + layer + " 层 · " + ABYSS_REALMS[abyssRealmIdx(layer)].name + "（剩余门票 " + S.tickets + " 张）。", "loot");
+  selectStage(MAIN_STAGES + layer);
+  renderTop();
+}
+function leaveAbyss(){
+  if (!S.inAbyss){ toast("当前不在深渊中"); return; }
+  S.inAbyss = false;
+  logLine("离开深渊，回到主线第 " + MAIN_STAGES + " 关。下次进入需要再消耗 1 张门票。", "good");
+  selectStage(MAIN_STAGES);
+  renderTop();
+}
+$("btn-enter-abyss").onclick = function(){ enterAbyss(); };
+$("btn-leave-abyss").onclick = function(){ leaveAbyss(); };
 function affixBoxHTML(w){
   var afs = weaponAffixes(w);
   if (!afs.length) return "";
   var rows = afs.map(function(a){ return "<div>✦ <b>" + escHtml(a.name) + "</b>：" + escHtml(a.desc) + "</div>"; }).join("");
-  return '<div class="skill-box" style="border-left-color:#d63c2f; background:color-mix(in srgb, #d63c2f 7%, var(--panel2))"><span class="sk-name">' + (w.isUltimate ? "👑 至强专属附加效果" : "✦ 超级极品附加效果") + "</span>" + rows + "</div>";
+  return '<div class="skill-box" style="border-left-color:#d63c2f; background:color-mix(in srgb, #d63c2f 7%, var(--panel2))"><span class="sk-name">' + (w.isFinal ? "🌌 终极专属属性" : (w.isUltimate ? "👑 至强专属附加效果" : "✦ 超级极品附加效果")) + "</span>" + rows + "</div>";
 }
 function weaponTagsHTML(w){
   var t = "";
+  if (w.isFinal) t += '<span class="final-tag">🌌 终极武器</span>';
   if (w.isUltimate) t += '<span class="ult-tag">至强武器</span>';
   if (isSuperPremium(w)) t += '<span class="super-tag">超级极品</span>';
   else if (isPremium(w)) t += '<span class="premium-tag">极品</span>';
@@ -1379,7 +1528,7 @@ function renderWeapon(){
   } else {
     skHTML = '<div class="skill-box" style="border-left-color:var(--line); color:var(--ink2)">无武器技能——史诗及以上品质的武器会随机自带一个技能。</div>';
   }
-  sk.innerHTML = skHTML + affixBoxHTML(w);
+  sk.innerHTML = skHTML + (w.isFinal ? '<div class="skill-box" style="border-left-color:#ff5a3c; background:color-mix(in srgb, #ff5a3c 8%, var(--panel2))"><span class="sk-name">🌌 终极技能：毁天灭地</span><br />每 10 回合自动爆发，对当前敌人造成 500% 攻击伤害，伴随全屏特效与震屏。终极属性：' + escHtml(FINAL_WEAPONS[w.type].sig.desc) + "</div>" : "") + affixBoxHTML(w);
   var cost = enhCost();
   $("enh-info").textContent = w.enh >= 15 ? "已强化至上限 +15" : "消耗 " + fmt(cost.gold) + " 金币 + " + cost.stones + " 强化石 · 成功率 " + cost.rate + "%（失败不掉级）· 强化石不足自动按 50 金币/颗补买";
   $("btn-enhance").disabled = w.enh >= 15;
@@ -1574,7 +1723,7 @@ function renderPetFig(){
 }
 function renderFoe(){
   if (!B.foe) return;
-  var foeImgKey = (B.foe.boss ? "boss" : B.foe.kind) + "|" + B.foe.name;
+  var foeImgKey = (B.foe.boss ? "boss" : B.foe.kind) + "|" + B.foe.name + "|" + S.stage;
   if (B._foeImgKey !== foeImgKey){ B._foeImgKey = foeImgKey; $("foe-fig-in").innerHTML = monsterSVG(B.foe.kind, B.foe.boss); }
   $("foe-fig").className = "fighter foe" + (B.foe.boss ? " boss" : "") + (B.foeStatus ? " st-" + B.foeStatus.kind : "");
   $("foe-name").textContent = B.foe.name;
@@ -1583,7 +1732,7 @@ function renderFoe(){
   $("foe-hptxt").textContent = "HP " + Math.max(0, Math.ceil(B.foe.hp)) + " / " + B.foe.maxHp;
   var sd = stageData(S.stage);
   if (B._sceneStage !== S.stage){ B._sceneStage = S.stage; var scn = $("arena-scene"); if (scn) scn.innerHTML = sceneSVG(sd); }
-  $("arena-stage").innerHTML = "第 " + S.stage + " 关 · " + sd.name + "<small>Boss：" + sd.boss + " · 怪物随关卡变强，掉落也更好</small>";
+  $("arena-stage").innerHTML = stageLabel(S.stage) + " · " + sd.name + "<small>Boss：" + sd.boss + " · 怪物随关卡变强，掉落也更好</small>";
   $("arena").className = "arena ch-" + sd.ch;
   var pips = $("pips"); pips.innerHTML = "";
   for (var i = 0; i < B.needKills; i++){
@@ -1795,7 +1944,7 @@ function showLoot(w, fromBoss){
   if (info.super){
     modal.classList.add("super-modal");
     $("loot-new").classList.add("super-card");
-    $("loot-title").innerHTML = "👑 超级极品掉落！！" + (w.isUltimate ? "（至强武器）" : "");
+    $("loot-title").innerHTML = "👑 超级极品掉落！！" + (w.isFinal ? "（🌌 终极武器）" : (w.isUltimate ? "（至强武器）" : ""));
     $("loot-from").textContent = fromBoss ? "Boss 爆出了超级极品——数值远超同级，还带专属附加效果，错过血亏！" : "天降超级极品——数值远超同级，还带专属附加效果！";
     reco.classList.add("show", "super");
     reco.innerHTML = "<b>👑 超级极品 · 强烈推荐立刻换上！</b><br />" + info.reasons.map(escHtml).join("；") + "<br />附加效果换上后立即在战斗中生效（吸血 / 追击 / 爆裂 / 减伤等）。";
@@ -1875,7 +2024,7 @@ function resolveDrop(w, fromBoss){
   var newBase = w.baseAtk, curBase = S.weapon.baseAtk;
   if (newBase > curBase){
     S.weaponBag.push(w);
-    var kind = info.super ? "👑 超级极品" : (info.premium ? "★ 极品" : "武器");
+    var kind = w.isFinal ? "🌌 终极武器" : (info.super ? "👑 超级极品" : (info.premium ? "★ 极品" : "武器"));
     logLine(kind + "掉落：「" + w.name + "」Lv." + weaponLv(w) + "（基础攻击 " + fmt(newBase) + " > 当前装备基础攻击 " + fmt(curBase) + "）已留存到包裹，去背包页点「换上」即可装备。", "loot");
     toast("好装备进包裹：" + w.name);
   } else {
@@ -1908,8 +2057,16 @@ function applyAffixHeal(dmg){
   S.hp = Math.min(maxHp(), S.hp + heal);
   floater("+" + heal, "#8be08b", "hero", "heal");
 }
+/* 终极技能全屏特效：红金闪光 + 大字 + 大震屏 */
+function ultFlashFX(){
+  var f = $("ult-flash");
+  if (f){ f.classList.remove("show"); void f.offsetWidth; f.classList.add("show"); }
+  arenaShake(true);
+}
 function playerHit(mult, label, fxKey){
   if (!foeAlive() || B.paused || B.gate) return;
+  B.turnCount = (B.turnCount || 0) + 1;
+  var ultReady = !!(S.weapon.isFinal && B.turnCount % 10 === 0);
   var isBasic = (mult === 1 && !fxKey && !label);
   var effMult = mult;
   if (B.foe && B.foe.boss) effMult *= (1 + affixSum(S.weapon, "boss"));
@@ -1960,6 +2117,15 @@ function playerHit(mult, label, fxKey){
   }, 130);
   floater((crit ? "暴击 " : "") + "-" + dmg, crit ? "#ffd94e" : (fxKey ? col : "#fff"), "foe", crit ? "crit" : (fxKey ? "skill" : ""));
   if (label) logLine(label + " 造成 " + dmg + " 点伤害" + (crit ? "（暴击！）" : ""));
+  /* 终极武器专属：每 10 回合自动爆发「毁天灭地」，对当前敌人造成 500% 攻击伤害，全屏特效 + 震屏 */
+  if (ultReady && foeAlive()){
+    var ud = Math.max(1, Math.round(totalAtk() * 5 * rnd(0.95, 1.1)));
+    B.foe.hp -= ud;
+    applyAffixHeal(ud);
+    ultFlashFX();
+    floater("毁天灭地 -" + ud, "#ff5a3c", "foe", "crit");
+    logLine("🌌 终极技能「毁天灭地」爆发！对 " + B.foe.name + " 造成 " + ud + " 点毁灭伤害！", "loot");
+  }
   queuePetAttack();
   renderFoe();
   if (B.foe.hp <= 0) onFoeDead();
@@ -2044,7 +2210,7 @@ function onFoeDead(){
     logLine("Boss 必出稀有材料：换灵石 +1、兽魂石 +1、强化石 +" + bst + "、宝石「" + bgt.name + "」已放入背包！", "loot");
     toast("Boss 稀有材料：换灵石+1 · 兽魂石+1 · 宝石 " + bgt.name);
     if (Math.random() < 0.25){ S.swap += 1; logLine("额外掉落：换灵石 +1！", "loot"); }
-    var sgChance = S.stage >= 13 ? 0.05 : 0.03;
+    var sgChance = S.stage > MAIN_STAGES ? 0.05 : 0.03;
     if (Math.random() < sgChance){
       var sgDef = pick(SKILL_GEMS);
       S.skillGemBag.push({ id: uid++, key: sgDef.key, name: sgDef.name, el: sgDef.el });
@@ -2052,6 +2218,12 @@ function onFoeDead(){
       S.skillGemsSeen[sgDef.key] = true;
       logLine("💠 超稀有技能宝石掉落：「" + sgDef.name + "」！去武器页镶嵌，战斗中会自动释放（掉率 " + Math.round(sgChance * 100) + "%）。", "loot");
       toast("💠 技能宝石：" + sgDef.name);
+    }
+    /* 任意 Boss 15% 掉落深渊门票 */
+    if (Math.random() < 0.15){
+      S.tickets = (S.tickets || 0) + 1;
+      logLine("🎟 Boss 掉落深渊门票 ×1！（现有 " + S.tickets + " 张：通关主线第 100 关后，在关卡页消耗门票进入深渊）", "loot");
+      toast("🎟 深渊门票 +1（现有 " + S.tickets + " 张）");
     }
   } else {
     if (Math.random() < 0.30){ var st = ri(1, 2); S.stones += st; logLine("掉落强化石 +" + st, "loot"); }
@@ -2067,19 +2239,46 @@ function onFoeDead(){
   B.foe = null;
   renderTop();
   var willLoot = Math.random() < (wasBoss ? 1 : 0.16);
-  var lootW = willLoot ? (wasBoss ? genBossWeapon(S.stage + Math.floor(S.lv / 6)) : genWeapon(S.stage + Math.floor(S.lv / 6), false)) : null;
+  var lootW = null;
+  if (willLoot){
+    var stageLv2 = S.stage + Math.floor(S.lv / 6);
+    if (wasBoss && S.stage > MAIN_STAGES){
+      /* 深渊 Boss：先掷终极武器（5% 起、随境递增、上限 10%），没出再按 Boss 武器规则 */
+      var fLayer = S.stage - MAIN_STAGES;
+      if (Math.random() < finalChance(fLayer)){
+        lootW = genFinalWeapon(stageLv2);
+        logLine("🌌 深渊 Boss 掉落了终极武器：「" + lootW.name + "」！！（本层掉率 " + Math.round(finalChance(fLayer) * 100) + "%）", "loot");
+      } else {
+        lootW = genBossWeapon(stageLv2);
+      }
+    } else {
+      lootW = wasBoss ? genBossWeapon(stageLv2) : genWeapon(stageLv2, false);
+    }
+  }
   var continueFlow = function(){
     if (wasBoss){
       B.killsInStage = 0;
       var clearedStage = S.stage;
       if (S.stage === S.maxStage){
-        S.cleared = Math.max(S.cleared, Math.min(S.stage, STAGES.length));
+        S.cleared = Math.max(S.cleared, Math.min(S.stage, MAIN_STAGES));
         S.maxStage = S.stage + 1;
-        logLine("第 " + clearedStage + " 关通关！已解锁第 " + S.maxStage + " 关。", "good");
+        if (clearedStage > MAIN_STAGES) logLine("深渊第 " + (clearedStage - MAIN_STAGES) + " 层通过！已解锁第 " + (S.maxStage - MAIN_STAGES) + " 层。", "good");
+        else logLine("第 " + clearedStage + " 关通关！已解锁第 " + S.maxStage + " 关。", "good");
         var sd = stageData(clearedStage);
         playDialogue(sd.post, function(){
-          if (clearedStage < STAGES.length){ selectStage(clearedStage + 1); }
-          else { B.paused = false; spawnFoe(); renderTop(); }
+          if (clearedStage < MAIN_STAGES){ selectStage(clearedStage + 1); }
+          else if (clearedStage === MAIN_STAGES){
+            if (S.inAbyss){ selectStage(MAIN_STAGES + 1); }
+            else if ((S.tickets || 0) > 0){
+              S.tickets--; S.inAbyss = true;
+              logLine("🎟 主线通关！自动消耗深渊门票 ×1，进入无尽深渊第 1 层 · 幽冥境（剩余门票 " + S.tickets + " 张）。", "loot");
+              selectStage(MAIN_STAGES + 1);
+            } else {
+              logLine("主线已通关！深渊之门需要 1 张深渊门票（任意 Boss 15% 掉落 / 商店 200 金币购买），先在本关刷 Boss 攒门票吧。", "bad");
+              B.paused = false; spawnFoe(); renderTop();
+            }
+          }
+          else { selectStage(clearedStage + 1); }
         });
       } else {
         nextEncounter();
@@ -2129,6 +2328,9 @@ function gainExp(n){
   }
 }
 function selectStage(n){
+  if (n > MAIN_STAGES && !S.inAbyss){ toast("深渊需要门票：先在关卡页点「进入深渊」（消耗 1 张门票）"); return; }
+  if (n <= MAIN_STAGES && S.inAbyss){ S.inAbyss = false; logLine("已离开深渊，回到主线（下次进入需再消耗 1 张门票）。", "good"); }
+  if (n > MAIN_STAGES) S.abyssMax = Math.max(S.abyssMax || 0, n - MAIN_STAGES);
   switchTab("battle");
   S.stage = n; B.killsInStage = 0; B.skillCd = 0; B.foe = null;
   var sd = stageData(n);
@@ -2154,12 +2356,12 @@ function showGate(kind){
   B.gate = kind; B.paused = true;
   var sd = stageData(S.stage);
   if (kind === "boss"){
-    $("sg-kicker").textContent = "第 " + S.stage + " 关 · BOSS 战";
+    $("sg-kicker").textContent = stageLabel(S.stage) + " · BOSS 战";
     $("sg-title").textContent = sd.boss;
     $("sg-desc").textContent = "小怪已经清完，Boss 就在眼前。开打前把属性、强化、宝石和药水都准备好——Boss 必掉武器 + 必出稀有材料（换灵石、强化石、高阶宝石）" + (S.stage >= 8 ? "；本关是后期 Boss，必出极品档武器，还有机会爆至强武器 / 超级极品！" : (S.stage >= 7 ? "；本关起 Boss 必出史诗以上极品武器！" : "。"));
     $("btn-start").textContent = "⚔ 挑战 Boss";
   } else {
-    $("sg-kicker").textContent = "第 " + S.stage + " 关";
+    $("sg-kicker").textContent = stageLabel(S.stage);
     $("sg-title").textContent = sd.name;
     $("sg-desc").textContent = "本关出没：" + sd.mons.join("、") + "；守关 Boss：" + sd.boss + "。战斗还没开始，先调好属性和装备再点开始。";
     $("btn-start").textContent = "⚔ 开始闯关";
@@ -2184,7 +2386,7 @@ function nextEncounter(){
 $("btn-start").onclick = function(){
   var wasBoss = B.gate === "boss";
   hideGate(); B.paused = false;
-  logLine(wasBoss ? "挑战 Boss：" + (B.foe ? B.foe.name : "") + "！" : "第 " + S.stage + " 关，开始闯关！", wasBoss ? "bad" : "good");
+  logLine(wasBoss ? "挑战 Boss：" + (B.foe ? B.foe.name : "") + "！" : stageLabel(S.stage) + "，开始闯关！", wasBoss ? "bad" : "good");
   renderTop();
 };
 $("sg-go-hero").onclick = function(){ switchTab("hero"); };
@@ -2362,6 +2564,8 @@ function collectSaveData(){
     weaponBag: JSON.parse(JSON.stringify(S.weaponBag || [])),
     discovered: JSON.parse(JSON.stringify(S.discovered || {})),
     ults: JSON.parse(JSON.stringify(S.ults || {})),
+    tickets: S.tickets || 0, abyssMax: S.abyssMax || 0,
+    finals: JSON.parse(JSON.stringify(S.finals || {})),
     stage: S.stage, maxStage: S.maxStage, cleared: S.cleared, kills: S.kills,
     potential: S.potential || 0, alloc: S.alloc || { atk:0, hp:0, crit:0, def:0 },
     pets: JSON.parse(JSON.stringify(S.pets || {})), activePet: S.activePet || null,
@@ -2385,6 +2589,7 @@ function knownAffixByKey(k){
   var a = affixByKey(k);
   if (a) return a;
   for (var t in ULTIMATES){ if (ULTIMATES[t].sig && ULTIMATES[t].sig.key === k) return ULTIMATES[t].sig; }
+  for (var t2 in FINAL_WEAPONS){ if (FINAL_WEAPONS[t2].sig && FINAL_WEAPONS[t2].sig.key === k) return FINAL_WEAPONS[t2].sig; }
   return null;
 }
 function isValidAffix(a){
@@ -2433,6 +2638,10 @@ function isValidWeapon(w){
   if (w.isUltimate){
     var ultDef = ULTIMATES[w.type];
     if (!ultDef || w.name !== ultDef.name) return false;
+  }
+  if (w.isFinal){
+    var finDef = FINAL_WEAPONS[w.type];
+    if (!finDef || w.name !== finDef.name) return false;
   }
   if (w.skillGem !== undefined && w.skillGem !== null){
     var sgd = skillGemDef(w.skillGem.key);
@@ -2502,6 +2711,16 @@ function parseSaveCode(raw){
     }
   }
   if (data.soul !== undefined && (typeof data.soul !== "number" || data.soul < 0)) return null;
+  if (data.tickets !== undefined && (typeof data.tickets !== "number" || data.tickets < 0)) return null;
+  if (data.abyssMax !== undefined && (typeof data.abyssMax !== "number" || data.abyssMax < 0)) return null;
+  if (data.finals !== undefined){
+    if (!data.finals || typeof data.finals !== "object" || Array.isArray(data.finals)) return null;
+    for (var fk in data.finals){
+      var fok = false;
+      for (var ft = 0; ft < WTYPES.length; ft++){ if (WTYPES[ft].key === fk) fok = true; }
+      if (!fok || data.finals[fk] !== true) return null;
+    }
+  }
   if (data.petfood !== undefined && (typeof data.petfood !== "number" || data.petfood < 0)) return null;
   if (data.activePet !== undefined && data.activePet !== null && PET_KEYS.indexOf(data.activePet) < 0) return null;
   return data;
@@ -2522,6 +2741,10 @@ function applySaveData(data){
   S.ults = data.ults;
   S.stage = Math.floor(data.stage);
   S.maxStage = Math.max(Math.floor(data.maxStage), S.stage);
+  S.tickets = (typeof data.tickets === "number") ? Math.max(0, Math.floor(data.tickets)) : 0;
+  S.abyssMax = (typeof data.abyssMax === "number") ? Math.max(0, Math.floor(data.abyssMax)) : Math.max(0, S.maxStage - MAIN_STAGES);
+  S.finals = (data.finals && typeof data.finals === "object" && !Array.isArray(data.finals)) ? data.finals : {};
+  S.inAbyss = S.stage > MAIN_STAGES;
   S.cleared = Math.max(0, Math.floor(data.cleared));
   S.kills = Math.max(0, Math.floor(data.kills));
   S.alloc = { atk:0, hp:0, crit:0, def:0 };
@@ -2552,7 +2775,7 @@ function applySaveData(data){
   S.auto = false; S.idle = false;
   $("btn-auto").textContent = "自动战斗：关"; $("btn-auto").className = "";
   $("btn-idle").textContent = "挂机：关"; $("btn-idle").className = "";
-  B.foe = null; B.killsInStage = 0; B.skillCd = 0; B.sgCd = 0; B.idleStreak = 0; B.foeStatus = null; B.gate = null; B.paused = true; B.petTurn = 0;
+  B.foe = null; B.killsInStage = 0; B.skillCd = 0; B.sgCd = 0; B.idleStreak = 0; B.foeStatus = null; B.gate = null; B.paused = true; B.petTurn = 0; B.turnCount = 0;
   pendingLoot = null; pendingAfterBoss = null; dlgQueue = []; dlgCb = null;
   $("loot-overlay").classList.remove("open");
   $("msg-overlay").classList.remove("open");
@@ -2614,14 +2837,15 @@ function renderCodex(){
   var seen = 0, totalCombos = RARITIES.length * WTYPES.length * 5;
   for (var k in S.discovered) if (S.discovered[k]) seen++;
   var ultSeen = 0; WTYPES.forEach(function(t){ if (S.ults && S.ults[t.key]) ultSeen++; });
-  $("codex-progress").innerHTML = '<div class="resonance">图鉴收集：<b>' + seen + " / " + totalCombos + "</b> 种组合已点亮 · 至强武器 <b>" + ultSeen + " / 5</b> 已见 · 当前第 " + S.stage + " 关掉率见下表（关卡越深，凡品/精良越少）</div>";
-  var c1 = dropChances(1, false), c6 = dropChances(6, false), c12 = dropChances(12, false);
+  var finSeen = 0; WTYPES.forEach(function(t){ if (S.finals && S.finals[t.key]) finSeen++; });
+  $("codex-progress").innerHTML = '<div class="resonance">图鉴收集：<b>' + seen + " / " + totalCombos + "</b> 种组合已点亮 · 至强武器 <b>" + ultSeen + " / 5</b> 已见 · 终极武器 <b>" + finSeen + " / 5</b> 已得 · 当前第 " + S.stage + " 关掉率见下表（关卡越深，凡品/精良越少）</div>";
+  var c1 = dropChances(1, false), c25 = dropChances(25, false), c50 = dropChances(50, false), c100 = dropChances(100, false);
   var rows = RARITIES.map(function(r, i){
     return "<tr><td><span style='color:" + r.color + "'>●</span> " + r.name + "</td><td>×" + r.mult + "</td><td>" + r.sockets + "</td>" +
-      "<td>" + c1[i].toFixed(1) + "%</td><td>" + c6[i].toFixed(1) + "%</td><td>" + c12[i].toFixed(1) + "%</td></tr>";
+      "<td>" + c1[i].toFixed(1) + "%</td><td>" + c25[i].toFixed(1) + "%</td><td>" + c50[i].toFixed(1) + "%</td><td>" + c100[i].toFixed(1) + "%</td></tr>";
   }).join("");
-  $("codex-rarity").innerHTML = '<table class="codex-table"><tr><th>品质</th><th>攻击倍率</th><th>宝石孔</th><th>第1关</th><th>第6关</th><th>第12关</th></tr>' + rows + "</table>" +
-    '<div class="codex-note">Boss 掉率在此基础上整体上移；第 7 关起 Boss 必出史诗以上极品，第 8 关起有概率出至强武器 / 超级极品。凡品从约五成掉率一路降到一成左右——低级装备随关卡推进明显减少。传说与神话已经下调：神话约为原先的一半、传说约降三分之一，腾出的概率回流到凡品与精良；至强武器爆率同步下调（第 8 关起 5% · 第 10 关起 8% · 深渊 12%）。</div>';
+  $("codex-rarity").innerHTML = '<table class="codex-table"><tr><th>品质</th><th>攻击倍率</th><th>宝石孔</th><th>第1关</th><th>第25关</th><th>第50关</th><th>第100关</th></tr>' + rows + "</table>" +
+    '<div class="codex-note">Boss 掉率在此基础上整体上移；第 7 关起 Boss 必出史诗以上极品，第 8 关起有概率出至强武器 / 超级极品。凡品从约五成掉率一路降到 1% 出头——低级装备随关卡推进明显减少。传说与神话已经下调：神话约为原先的一半、传说约降三分之一，腾出的概率回流到凡品与精良；至强武器爆率同步下调（第 8 关起 5% · 第 10 关起 8% · 深渊 12%）。深渊 Boss 另有终极武器掉落：5% 起、每高一境 +1%、最高 10%。</div>';
   $("codex-wlv").innerHTML = "每把武器生成时自带等级（1~100）：<b>基础攻击 ≈（6 + 武器等级 × 2.7）× 品质倍率</b>，再叠加强化与宝石。参考：Lv.1 凡品约 9 攻、Lv.10 稀有约 59 攻、Lv.20 传说约 198 攻、Lv.40 神话约 513 攻。关卡越深、品质越高，掉落的武器等级越高；至强武器等级还会额外 +8 起步。超级极品在数值 ×1.25 之外，还带<b>附加效果</b>（吸血、追击、爆裂、暴伤、减伤、技能冷却、金币加成等），换上后战斗中立即生效。";
   $("codex-ults").innerHTML = WTYPES.map(function(t){
     var def = ULTIMATES[t.key];
@@ -2630,6 +2854,18 @@ function renderCodex(){
     return '<div class="codex-cell' + (got ? "" : " locked") + '"><div class="cv">' + weaponSVG(dummy, 70) + "</div><b>" + def.name + "</b><br />" +
       '<span style="color:var(--ink2)">' + def.sig.name + "：" + def.sig.desc + "</span><br />" +
       (got ? '<span class="seen">✓ 已见过</span>' : '<span class="unseen">未获得 · 后期 Boss 掉落</span>') + "</div>";
+  }).join("");
+  if ($("codex-finals")) $("codex-finals").innerHTML = WTYPES.map(function(t){
+    var def = FINAL_WEAPONS[t.key];
+    var got = !!(S.finals && S.finals[t.key]);
+    var dummy = { type: t.key, typeName: t.name, el: "fire", rarity: 5, enh: 0, gems: [] };
+    return '<div class="codex-cell' + (got ? "" : " locked") + '"><div class="cv">' + weaponSVG(dummy, 70) + "</div><b>🌌 " + def.name + "</b><br />" +
+      '<span style="color:var(--ink2)">' + def.sig.name + "：" + def.sig.desc + '</span><br /><span style="color:var(--ink2)">终极技能：毁天灭地（每 10 回合 · 500% 攻击伤害）</span><br />' +
+      (got ? '<span class="seen">✓ 已获得</span>' : '<span class="unseen">未获得 · 深渊 Boss 掉落</span>') + "</div>";
+  }).join("");
+  if ($("codex-abyss")) $("codex-abyss").innerHTML = ABYSS_REALMS.map(function(r, i){
+    var lo = i * 20 + 1, hi = (i + 1) * 20;
+    return '<div class="codex-cell"><b style="color:var(--red)">' + r.name + '</b><br /><span style="color:var(--ink2)">深渊第 ' + lo + "–" + hi + " 层" + (i === 4 ? "（100 层后继续轮回深入，难度递增）" : "") + '</span><br /><span style="color:var(--ink2)">怪物：' + r.mons.slice(0, 3).join("、") + ' 等</span><br /><span style="color:var(--ink2)">Boss：' + r.bosses.join("、") + '</span><br /><span style="color:var(--ink2)">终极武器掉率 ' + Math.round(finalChance(lo) * 100) + "%</span></div>";
   }).join("");
   $("codex-types").innerHTML = WTYPES.map(function(t){
     var gotType = false;
@@ -2652,7 +2888,7 @@ function renderCodex(){
       return '<div class="codex-cell"><div class="cv">' + monsterSVG(k, false) + "</div><b>" + monNames[k] + '</b><br /><span style="color:var(--ink2)">普通怪物</span></div>';
     }).join("");
     var bossNames = ["魔修首领", "妖王", "魔君", "上古天魔"];
-    var bossRange = ["第 1–3 关", "第 4–6 关", "第 7–9 关", "第 10 关起 · 无尽深渊"];
+    var bossRange = ["第 1–3 关", "第 4–6 关", "第 7–9 关", "第 10–12 关 · 13 关起与深渊中四档轮换"];
     for (var bi = 1; bi <= 4; bi++){
       mcells += '<div class="codex-cell"><div class="cv">' + imgTag("boss-" + bi, 'alt="Boss ' + bossNames[bi - 1] + '"') + '</div><b style="color:var(--red)">Boss · ' + bossNames[bi - 1] + '</b><br /><span style="color:var(--ink2)">' + bossRange[bi - 1] + "</span></div>";
     }
@@ -2856,6 +3092,7 @@ var SHOP_ITEMS = [
   { key:"stones", name:"强化石", price:50, desc:"强化武器用；熔炼武器也可获得" },
   { key:"swap", name:"换灵石", price:300, desc:"修改属性用：10 级后换属性消耗 3 颗；Boss 也会掉落" },
   { key:"potions", name:"药水", price:50, desc:"战斗中使用，回复 45% 生命" },
+  { key:"tickets", name:"深渊门票", price:200, desc:"进入深渊消耗 1 张（通关主线第 100 关后可用）；任意 Boss 也有 15% 几率掉落" },
   { key:"petfood", name:"灵兽口粮", price:100, desc:"在宝宝页喂给宝宝：+100 宝宝经验" },
   { key:"petbox", name:"宝宝礼盒", price:500, desc:"购买后立即开启：3% 开出宝宝（冰/火/光/毒均等）" }
 ];
