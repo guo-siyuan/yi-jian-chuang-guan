@@ -1,0 +1,2252 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>一剑闯关</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;800;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      * { box-sizing: border-box; }
+      :root{
+        --bg:#eceae4; --panel:#f7f5ef; --panel2:#fffdf7; --ink:#23211c; --ink2:#5c574c; --line:#d8d2c4;
+        --gold:#a87b1d; --gold2:#c9962e; --red:#c0392b; --good:#2e7d4f;
+        --fire:#d64f1e; --ice:#2279b8; --light:#c08f00; --poison:#4d8f33;
+        --shadow:0 2px 10px rgba(60,50,20,.10);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#12141a; --panel:#1b1e27; --panel2:#222633; --ink:#ece7da; --ink2:#a9a294; --line:#333849;
+          --gold:#d9a83f; --gold2:#e8bc55; --red:#e06a5a; --good:#5cb87f;
+          --fire:#ff7a3c; --ice:#5ab2e8; --light:#f0c94e; --poison:#7cc45e;
+          --shadow:0 2px 12px rgba(0,0,0,.45);
+        }
+      }
+      html{ -webkit-text-size-adjust:100%; }
+      body{ margin:0; background:var(--bg); color:var(--ink); font-family:"Noto Sans SC",system-ui,sans-serif; font-size:15px; line-height:1.55; }
+      h1,h2,h3,.serif{ font-family:"Noto Serif SC",serif; }
+      button{ font-family:inherit; cursor:pointer; border:1px solid var(--line); background:var(--panel2); color:var(--ink); border-radius:8px; padding:.45rem .8rem; font-size:.92rem; font-weight:500; }
+      button:hover{ border-color:var(--gold2); }
+      button:disabled{ opacity:.45; cursor:not-allowed; }
+      button.primary{ background:var(--gold); border-color:var(--gold); color:#fff; font-weight:700; }
+      button.primary:hover{ background:var(--gold2); }
+      button.danger{ background:var(--red); border-color:var(--red); color:#fff; font-weight:700; }
+      button.ghost{ background:transparent; }
+      .wrap{ max-width:1120px; margin:0 auto; padding:10px 12px 40px; }
+
+      /* 资源条 */
+      .topbar{ position:sticky; top:0; z-index:40; background:var(--bg); padding:8px 0 6px; border-bottom:1px solid var(--line); }
+      .topbar-in{ display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; }
+      .res{ display:inline-flex; align-items:center; gap:5px; font-weight:700; font-size:.92rem; white-space:nowrap; }
+      .res small{ color:var(--ink2); font-weight:500; }
+      .res .dot{ width:10px; height:10px; border-radius:50%; display:inline-block; }
+      .lv-badge{ background:var(--ink); color:var(--bg); border-radius:6px; padding:2px 9px; font-weight:800; font-size:.9rem; }
+      .el-badge{ border-radius:6px; padding:2px 9px; font-weight:800; font-size:.9rem; color:#fff; }
+      .el-fire{ background:var(--fire); } .el-ice{ background:var(--ice); } .el-light{ background:var(--light); } .el-poison{ background:var(--poison); } .el-none{ background:#8a8578; }
+
+      /* 布局：分项卡切换，一个界面看完 */
+      .grid{ margin-top:10px; }
+      .tabs{ display:flex; gap:6px; margin-top:10px; overflow-x:auto; scrollbar-width:none; padding:2px; }
+      .tabs::-webkit-scrollbar{ display:none; }
+      .tab-btn{ flex:1 0 auto; min-height:44px; font-size:.98rem; font-weight:700; border-radius:9px; padding:.45rem .6rem; }
+      .tab-btn.active{ background:var(--gold); border-color:var(--gold); color:#fff; box-shadow:0 3px 10px color-mix(in srgb, var(--gold) 40%, transparent); }
+      .panel{ display:none; }
+      .panel.active{ display:block; animation:panelIn .18s ease; }
+      @keyframes panelIn{ from{ opacity:0; transform:translateY(4px);} to{ opacity:1; transform:none;} }
+      @media (prefers-reduced-motion: reduce){ .panel.active{ animation:none; } }
+      .card{ background:var(--panel); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow); padding:14px; }
+      .card h2{ margin:0 0 10px; font-size:1.08rem; letter-spacing:.02em; }
+      .card h2 .sub{ font-family:"Noto Sans SC",sans-serif; font-size:.78rem; color:var(--ink2); font-weight:500; margin-left:6px; }
+
+      /* 关卡条 */
+      .stage-strip{ display:flex; gap:6px; overflow-x:auto; padding:4px 2px 8px; scrollbar-width:thin; }
+      .stage-btn{ flex:0 0 auto; min-width:64px; text-align:center; border-radius:9px; padding:6px 8px; line-height:1.25; }
+      .stage-btn .sn{ display:block; font-size:.7rem; color:var(--ink2); }
+      .stage-btn.cur{ border-color:var(--gold); box-shadow:0 0 0 1px var(--gold) inset; font-weight:800; }
+      .stage-btn.done{ opacity:.75; }
+      .stage-btn.locked{ opacity:.4; }
+      .stage-btn .bossmark{ color:var(--red); font-size:.7rem; font-weight:800; }
+
+      /* 竞技场 */
+      .arena{ position:relative; border-radius:10px; overflow:hidden; min-height:300px; border:1px solid var(--line);
+        background:linear-gradient(180deg,#2c3242 0%,#3a3f4d 55%,#4a4234 56%,#5a4f3a 100%); }
+      @media (prefers-color-scheme: light){ .arena{ background:linear-gradient(180deg,#aebfd2 0%,#c3cfdd 55%,#b3a888 56%,#c2b28d 100%); } }
+      .arena.ch-2{ background:linear-gradient(180deg,#26343a 0%,#33454c 55%,#3d4436 56%,#4c5540 100%); }
+      .arena.ch-3{ background:linear-gradient(180deg,#3a2b33 0%,#4a3540 55%,#463b31 56%,#57493a 100%); }
+      .arena.ch-4{ background:linear-gradient(180deg,#241f38 0%,#322b4c 55%,#3d3348 56%,#4a3d55 100%); }
+      @media (prefers-color-scheme: light){
+        .arena.ch-2{ background:linear-gradient(180deg,#b9cdc4 0%,#cbddd2 55%,#a8b08c 56%,#b7bf9a 100%); }
+        .arena.ch-3{ background:linear-gradient(180deg,#d3b7ae 0%,#e0c8bf 55%,#b3a184 56%,#c2ae90 100%); }
+        .arena.ch-4{ background:linear-gradient(180deg,#bdb4d4 0%,#cec7e2 55%,#a99a8b 56%,#bba996 100%); }
+      }
+      .arena .stage-name{ position:absolute; top:10px; left:12px; color:#fff; text-shadow:0 1px 4px rgba(0,0,0,.6); font-family:"Noto Serif SC",serif; font-weight:800; font-size:1.05rem; z-index:3; }
+      .arena .stage-name small{ display:block; font-family:"Noto Sans SC",sans-serif; font-weight:500; font-size:.72rem; opacity:.85; }
+      .fighter{ position:absolute; bottom:34px; width:150px; text-align:center; z-index:2; transition:transform .12s; }
+      .fighter.hero{ left:6%; } .fighter.foe{ right:6%; }
+      .fighter .fig{ height:150px; display:flex; align-items:flex-end; justify-content:center; }
+      .fighter .fig svg{ height:150px; width:auto; max-width:150px; }
+      .fighter.foe .fig svg{ height:150px; }
+      .fighter.boss .fig svg{ height:185px; max-width:185px; }
+      .fighter.boss{ width:185px; }
+      .fighter .fname{ color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.7); font-weight:700; font-size:.86rem; margin-top:2px; }
+      .fighter .ftag{ font-size:.68rem; color:#ffd97a; text-shadow:0 1px 3px rgba(0,0,0,.7); font-weight:700; }
+      .fighter.hit{ transform:translateX(6px); }
+      .fighter.foe.hit{ transform:translateX(-8px); }
+      .fighter.lunge{ transform:translateX(26px); }
+      .fighter.foe.lunge{ transform:translateX(-26px); }
+      .fighter.dead{ opacity:0; transform:translateY(14px) rotate(4deg); transition:all .45s; }
+      .bar{ height:10px; border-radius:5px; background:rgba(0,0,0,.45); overflow:hidden; margin-top:4px; border:1px solid rgba(255,255,255,.25); }
+      .bar > i{ display:block; height:100%; border-radius:5px; transition:width .25s; }
+      .bar.hp > i{ background:#d84b3a; } .bar.ehp > i{ background:#e07b2a; }
+      .bar-txt{ color:#fff; font-size:.7rem; text-shadow:0 1px 2px rgba(0,0,0,.8); }
+      .progress-pips{ position:absolute; top:10px; right:12px; z-index:3; text-align:right; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.7); font-size:.76rem; font-weight:700; }
+      .pips{ display:flex; gap:4px; justify-content:flex-end; margin-top:3px; }
+      .pip{ width:14px; height:14px; border-radius:50%; border:2px solid rgba(255,255,255,.75); background:transparent; }
+      .pip.on{ background:#ffd97a; border-color:#ffd97a; }
+      .pip.bosspip{ border-color:#ff9a8a; } .pip.bosspip.on{ background:#e04a35; border-color:#e04a35; }
+      .floater{ position:absolute; z-index:5; font-weight:900; font-size:1.25rem; pointer-events:none; text-shadow:0 1px 3px rgba(0,0,0,.65); animation:floatUp 0.95s ease-out forwards; }
+      @keyframes floatUp{ 0%{ opacity:0; transform:translateY(6px) scale(.8);} 15%{opacity:1; transform:translateY(0) scale(1.1);} 100%{ opacity:0; transform:translateY(-52px) scale(1);} }
+      .statusline{ position:absolute; left:12px; bottom:8px; z-index:3; color:#ffe9b0; font-size:.74rem; text-shadow:0 1px 3px rgba(0,0,0,.8); font-weight:700; }
+
+      /* 开始闸门：每关开打前先调属性、整装备 */
+      .arena.gated{ min-height:452px; }
+      .start-gate{ position:absolute; inset:0; z-index:7; display:none; align-items:center; justify-content:center; padding:12px; background:rgba(8,8,12,.48); overflow-y:auto; }
+      .start-gate.open{ display:flex; }
+      .sg-card{ background:var(--panel); color:var(--ink); border:1px solid var(--gold2); border-radius:14px; box-shadow:0 14px 40px rgba(0,0,0,.45); padding:16px; width:100%; max-width:390px; text-align:center; }
+      .sg-kicker{ color:var(--gold); font-weight:800; font-size:.8rem; letter-spacing:.14em; }
+      .sg-title{ font-size:1.45rem; font-weight:900; margin:2px 0 6px; }
+      .sg-desc{ font-size:.85rem; color:var(--ink2); line-height:1.6; }
+      .sg-row{ display:flex; gap:8px; align-items:center; justify-content:center; flex-wrap:wrap; margin-top:10px; }
+      .sg-sub{ font-size:.76rem; color:var(--ink2); margin-top:6px; }
+      .sg-start{ width:100%; min-height:52px; font-size:1.18rem; font-weight:800; margin-top:12px; box-shadow:0 4px 14px color-mix(in srgb, var(--gold) 45%, transparent); }
+      .sg-links{ display:flex; gap:8px; margin-top:8px; }
+      .sg-links button{ flex:1 1 0; }
+
+      /* ===== 战斗美化与攻击特效 ===== */
+      .arena{ box-shadow:inset 0 0 0 1px rgba(255,255,255,.08), inset 0 -34px 44px rgba(0,0,0,.28), var(--shadow); }
+      .arena::before{ content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+        background:radial-gradient(ellipse 90% 46% at 50% 108%, rgba(255,214,120,.20), transparent 62%), radial-gradient(ellipse 120% 70% at 50% -10%, transparent 55%, rgba(0,0,0,.22)); }
+      .arena::after{ content:""; position:absolute; left:0; right:0; bottom:0; height:44%; z-index:0; pointer-events:none;
+        background:repeating-linear-gradient(93deg, transparent 0 46px, rgba(255,255,255,.045) 46px 48px); border-top:1px solid rgba(255,255,255,.10); }
+      .arena.shake{ animation:arenaShake .32s ease; }
+      .arena.shake-big{ animation:arenaShakeBig .45s ease; }
+      @keyframes arenaShake{ 0%,100%{ transform:translate(0,0);} 25%{ transform:translate(-3px,1px);} 55%{ transform:translate(3px,-1px);} 80%{ transform:translate(-2px,0);} }
+      @keyframes arenaShakeBig{ 0%,100%{ transform:translate(0,0);} 20%{ transform:translate(-6px,2px);} 45%{ transform:translate(6px,-2px);} 70%{ transform:translate(-4px,1px);} 88%{ transform:translate(3px,0);} }
+      .fighter .fig svg{ animation:idleBob 2.6s ease-in-out infinite; filter:drop-shadow(0 10px 8px rgba(0,0,0,.35)); }
+      .fighter.foe .fig svg{ animation-delay:-1.3s; }
+      @keyframes idleBob{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-4px);} }
+      .fighter::after{ content:""; position:absolute; left:50%; bottom:24px; transform:translateX(-50%); width:62%; height:12px; border-radius:50%; background:rgba(0,0,0,.30); filter:blur(3px); z-index:-1; }
+      /* 攻击动作：近战冲刺挥砍 / 远程施法 */
+      .fighter.melee-atk{ animation:meleeAtk .38s ease; }
+      @keyframes meleeAtk{ 0%{ transform:translateX(0);} 30%{ transform:translateX(48px);} 55%{ transform:translateX(54px) rotate(2deg);} 100%{ transform:translateX(0);} }
+      .fighter.foe.melee-atk{ animation:foeMeleeAtk .38s ease; }
+      @keyframes foeMeleeAtk{ 0%{ transform:translateX(0);} 30%{ transform:translateX(-48px);} 55%{ transform:translateX(-54px) rotate(-2deg);} 100%{ transform:translateX(0);} }
+      .fighter.cast-atk{ animation:castAtk .42s ease; }
+      @keyframes castAtk{ 0%{ transform:translateY(0);} 35%{ transform:translateY(-8px);} 100%{ transform:translateY(0);} }
+      /* 受击：击退 + 红闪 */
+      .fighter.knock{ animation:knockHit .34s ease; }
+      @keyframes knockHit{ 0%{ transform:translateX(0);} 25%{ transform:translateX(-15px);} 55%{ transform:translateX(5px);} 100%{ transform:translateX(0);} }
+      .fighter.foe.knock{ animation:foeKnockHit .34s ease; }
+      @keyframes foeKnockHit{ 0%{ transform:translateX(0);} 25%{ transform:translateX(17px);} 55%{ transform:translateX(-5px);} 100%{ transform:translateX(0);} }
+      .fighter.hurt-flash .fig svg{ animation:hurtFlash .34s ease; }
+      @keyframes hurtFlash{ 0%{ filter:brightness(2.4) sepia(1) hue-rotate(-48deg) saturate(3.2);} 100%{ filter:drop-shadow(0 10px 8px rgba(0,0,0,.35));} }
+      /* 敌人异常状态着色 */
+      .fighter.st-freeze .fig svg{ animation:none; filter:drop-shadow(0 0 12px #7cc7ff) brightness(1.3) saturate(.55); }
+      .fighter.st-burn .fig svg{ filter:drop-shadow(0 0 13px #ff7a2a) brightness(1.14); }
+      .fighter.st-poison .fig svg{ filter:drop-shadow(0 0 11px #7cc45e) brightness(1.06) saturate(1.35); }
+      /* 特效层 */
+      .fx-layer{ position:absolute; inset:0; z-index:6; pointer-events:none; overflow:hidden; }
+      .fx-slash{ position:absolute; width:124px; height:124px; margin:-62px 0 0 -62px; animation:slashIn .30s ease-out forwards; }
+      .fx-slash.big{ width:176px; height:176px; margin:-88px 0 0 -88px; }
+      @keyframes slashIn{ 0%{ opacity:0; transform:rotate(var(--rot,-32deg)) scale(.5);} 25%{ opacity:1;} 100%{ opacity:0; transform:rotate(var(--rot,-32deg)) scale(1.28);} }
+      .fx-particle{ position:absolute; width:9px; height:9px; margin:-4px 0 0 -4px; border-radius:50%; animation:particleFly .55s ease-out forwards; }
+      @keyframes particleFly{ 0%{ opacity:1; transform:translate(0,0) scale(1);} 100%{ opacity:0; transform:translate(var(--dx),var(--dy)) scale(.3);} }
+      .fx-ring{ position:absolute; width:34px; height:34px; margin:-17px 0 0 -17px; border-radius:50%; border:3px solid; animation:ringOut .5s ease-out forwards; }
+      @keyframes ringOut{ 0%{ opacity:.95; transform:scale(.4);} 100%{ opacity:0; transform:scale(3.4);} }
+      .fx-groundring{ position:absolute; width:120px; height:30px; margin:-15px 0 0 -60px; border-radius:50%; border:4px solid; animation:groundRing .55s ease-out forwards; }
+      @keyframes groundRing{ 0%{ opacity:.95; transform:scale(.35);} 100%{ opacity:0; transform:scale(1.9);} }
+      .fx-beam{ position:absolute; width:36px; margin-left:-18px; top:0; height:80%; background:linear-gradient(180deg, rgba(255,240,180,0), #ffe98a 30%, #fff6c8 55%, rgba(255,240,180,0)); filter:blur(1px); animation:beamIn .55s ease-out forwards; }
+      @keyframes beamIn{ 0%{ opacity:0; transform:scaleX(.3);} 30%{ opacity:1;} 100%{ opacity:0; transform:scaleX(1.6);} }
+      .fx-proj{ position:absolute; width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; animation:projFly .30s linear forwards; }
+      .fx-orb{ position:absolute; width:13px; height:13px; margin:-6px 0 0 -6px; border-radius:50%; animation:projFly .55s ease-in forwards; }
+      @keyframes projFly{ 0%{ opacity:1; transform:translate(0,0) scale(.7);} 85%{ opacity:1;} 100%{ opacity:.9; transform:translate(var(--tx),var(--ty)) scale(1.15);} }
+      .fx-bubble{ position:absolute; border-radius:50%; border:2px solid; animation:bubbleUp .85s ease-out forwards; }
+      @keyframes bubbleUp{ 0%{ opacity:0; transform:translateY(10px) scale(.6);} 30%{ opacity:.95;} 100%{ opacity:0; transform:translateY(-48px) scale(1.15);} }
+      .fx-shard{ position:absolute; width:0; height:0; margin:-10px 0 0 -6px; border-left:6px solid transparent; border-right:6px solid transparent; border-bottom:22px solid #bfe6ff; filter:drop-shadow(0 0 4px #7cc7ff); animation:shardIn .55s ease-out forwards; }
+      @keyframes shardIn{ 0%{ opacity:0; transform:translateY(-16px) rotate(var(--rot,0deg)) scale(.5);} 35%{ opacity:1;} 100%{ opacity:0; transform:translateY(10px) rotate(var(--rot,0deg)) scale(1.05);} }
+      /* 飘字分级 */
+      .floater.crit{ font-size:1.75rem; }
+      .floater.skill{ font-size:1.5rem; }
+      .floater.dot{ font-size:1rem; }
+      .floater.heal{ font-size:1.15rem; }
+      /* 低血量警告 */
+      .bar.hp.low > i, .meter.hp.low > i{ animation:lowHpPulse .7s ease-in-out infinite; }
+      @keyframes lowHpPulse{ 50%{ filter:brightness(1.75);} }
+      /* 按钮与武器展示美化 */
+      .controls .atk{ background:linear-gradient(180deg, var(--gold2), var(--gold)); border-color:var(--gold); box-shadow:0 4px 14px color-mix(in srgb, var(--gold) 45%, transparent); text-shadow:0 1px 2px rgba(0,0,0,.25); }
+      .controls button:active{ transform:scale(.97); }
+      .skill-btn:not(:disabled){ border-color:var(--gold2); font-weight:800; box-shadow:0 0 0 1px var(--gold2) inset, 0 0 14px color-mix(in srgb, var(--gold2) 42%, transparent); animation:skillReady 1.4s ease-in-out infinite; }
+      @keyframes skillReady{ 0%,100%{ filter:brightness(1);} 50%{ filter:brightness(1.14);} }
+      .weapon-view{ border-color:color-mix(in srgb, var(--gold2) 45%, var(--line)); box-shadow:inset 0 0 24px color-mix(in srgb, var(--gold2) 10%, transparent), var(--shadow); }
+      .weapon-view > svg{ animation:weaponFloat 3.2s ease-in-out infinite; }
+      @keyframes weaponFloat{ 0%,100%{ transform:translateY(0) rotate(-1deg);} 50%{ transform:translateY(-5px) rotate(1deg);} }
+      .bar > i, .meter > i{ box-shadow:inset 0 2px 3px rgba(255,255,255,.35); }
+
+      /* 战斗控制 */
+      .controls{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+      .controls button{ flex:1 1 auto; min-height:48px; font-size:1rem; }
+      .controls .atk{ flex:2 1 150px; font-size:1.12rem; font-weight:800; }
+      .skill-btn{ position:relative; }
+      .skill-btn .cd{ position:absolute; inset:0; background:rgba(20,20,20,.55); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:900; border-radius:8px; font-size:1.05rem; }
+      .log{ margin-top:12px; background:var(--panel2); border:1px solid var(--line); border-radius:9px; padding:8px 10px; height:118px; overflow-y:auto; font-size:.83rem; color:var(--ink2); }
+      .log div{ padding:1px 0; border-bottom:1px dashed color-mix(in srgb, var(--line) 55%, transparent); }
+      .log .good{ color:var(--good); font-weight:700; } .log .bad{ color:var(--red); font-weight:700; } .log .loot{ color:var(--gold); font-weight:700; }
+
+      /* 角色与武器 */
+      .hero-head{ display:flex; gap:12px; align-items:center; }
+      .hero-head .figbox{ width:76px; height:88px; flex:0 0 auto; display:flex; align-items:flex-end; justify-content:center; background:var(--panel2); border:1px solid var(--line); border-radius:9px; overflow:hidden; }
+      .hero-head .figbox svg{ height:84px; }
+      .meter{ height:12px; border-radius:6px; background:color-mix(in srgb, var(--line) 60%, transparent); overflow:hidden; }
+      .meter > i{ display:block; height:100%; transition:width .3s; }
+      .meter.hp > i{ background:#d84b3a; } .meter.exp > i{ background:var(--gold2); }
+      .meter-row{ display:flex; justify-content:space-between; font-size:.76rem; color:var(--ink2); margin:5px 0 2px; }
+      .stat-grid{ display:grid; grid-template-columns:1fr 1fr; gap:6px 14px; margin-top:10px; font-size:.9rem; }
+      .stat-grid b{ float:right; }
+      .resonance{ margin-top:10px; border:1px dashed var(--gold2); border-radius:9px; padding:8px 10px; font-size:.85rem; }
+      .resonance.off{ border-color:var(--line); color:var(--ink2); }
+
+      .weapon-stage{ display:flex; gap:14px; align-items:flex-start; }
+      .weapon-view{ flex:0 0 118px; width:118px; height:150px; display:flex; align-items:center; justify-content:center; background:radial-gradient(ellipse at 50% 62%, color-mix(in srgb, var(--gold2) 16%, transparent), transparent 70%), var(--panel2); border:1px solid var(--line); border-radius:10px; position:relative; overflow:hidden; }
+      .weapon-view svg{ height:132px; width:auto; }
+      .weapon-info{ flex:1 1 auto; min-width:0; }
+      .wname{ font-family:"Noto Serif SC",serif; font-weight:900; font-size:1.18rem; line-height:1.3; }
+      .wmeta{ display:flex; flex-wrap:wrap; gap:5px; margin:5px 0; }
+      .tag{ font-size:.72rem; font-weight:700; border-radius:5px; padding:1px 7px; border:1px solid var(--line); background:var(--panel2); }
+      .tag.el{ color:#fff; border:none; }
+      .wstats{ font-size:.9rem; display:grid; grid-template-columns:auto auto; gap:2px 16px; margin-top:4px; }
+      .wstats b{ text-align:right; }
+      .skill-box{ margin-top:9px; border:1px solid var(--line); border-left:4px solid var(--gold2); border-radius:7px; padding:7px 10px; background:var(--panel2); font-size:.85rem; }
+      .skill-box .sk-name{ font-weight:800; }
+      .enh-row{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:12px; }
+      .enh-info{ font-size:.82rem; color:var(--ink2); }
+      .sockets{ display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+      .socket{ width:52px; height:52px; border-radius:10px; border:2px dashed var(--line); display:flex; align-items:center; justify-content:center; position:relative; background:var(--panel2); }
+      .socket.filled{ border-style:solid; }
+      .socket .gem-svg{ width:34px; height:34px; }
+      .socket button{ position:absolute; top:-8px; right:-8px; min-height:22px; width:22px; padding:0; border-radius:50%; font-size:.7rem; line-height:1; }
+      .socket .sl{ position:absolute; bottom:-16px; left:0; right:0; text-align:center; font-size:.62rem; color:var(--ink2); }
+      .gem-bag{ margin-top:24px; }
+      .gem-item{ display:flex; align-items:center; gap:10px; border:1px solid var(--line); border-radius:9px; padding:7px 10px; margin-top:7px; background:var(--panel2); }
+      .gem-item svg{ width:30px; height:30px; flex:0 0 auto; }
+      .gem-item .gi{ flex:1 1 auto; font-size:.86rem; }
+      .empty-note{ color:var(--ink2); font-size:.86rem; padding:8px 0 2px; }
+      .mat-row{ display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+      .mat{ border:1px solid var(--line); background:var(--panel2); border-radius:9px; padding:7px 11px; font-size:.86rem; }
+      .mat b{ color:var(--gold); }
+
+      /* 弹窗 */
+      .overlay{ position:fixed; inset:0; background:rgba(12,10,6,.62); z-index:80; display:none; align-items:center; justify-content:center; padding:14px; }
+      .overlay.open{ display:flex; }
+      .modal{ background:var(--panel); color:var(--ink); border-radius:14px; border:1px solid var(--line); max-width:560px; width:100%; max-height:88vh; overflow-y:auto; padding:20px; box-shadow:0 12px 44px rgba(0,0,0,.4); }
+      .modal h3{ margin:0 0 6px; font-size:1.25rem; }
+      .dlg-speaker{ font-family:"Noto Serif SC",serif; font-weight:900; font-size:1.02rem; margin-bottom:4px; }
+      .dlg-text{ font-size:1rem; line-height:1.75; min-height:56px; }
+      .dlg-foot{ display:flex; justify-content:space-between; align-items:center; margin-top:14px; gap:8px; }
+      .dlg-dots{ color:var(--ink2); font-size:.78rem; }
+      .vs{ display:grid; grid-template-columns:1fr auto 1fr; gap:10px; align-items:stretch; margin:12px 0; }
+      @media (max-width:560px){ .vs{ grid-template-columns:1fr; } .vs .vs-mid{ text-align:center; } }
+      .vs-card{ border:1px solid var(--line); border-radius:10px; padding:10px; background:var(--panel2); font-size:.85rem; }
+      .vs-card .wv{ height:96px; display:flex; align-items:center; justify-content:center; }
+      .vs-card .wv svg{ height:92px; }
+      .vs-mid{ align-self:center; font-family:"Noto Serif SC",serif; font-weight:900; color:var(--ink2); }
+      .diff-up{ color:var(--good); font-weight:800; } .diff-dn{ color:var(--red); font-weight:800; }
+      .loot-btns{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+      @media (max-width:480px){ .loot-btns{ grid-template-columns:1fr; } }
+      .loot-btns button{ min-height:46px; text-align:left; line-height:1.35; }
+      .loot-btns button small{ display:block; color:inherit; opacity:.75; font-size:.74rem; }
+      .toast{ position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(20px); background:var(--ink); color:var(--bg); padding:10px 18px; border-radius:10px; font-weight:700; z-index:120; opacity:0; pointer-events:none; transition:all .3s; max-width:92vw; text-align:center; }
+      .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+      .howto{ font-size:.88rem; color:var(--ink2); }
+      .howto li{ margin:3px 0; }
+      /* 存档码 */
+      .save-box{ margin-top:22px; border-top:1px solid var(--line); padding-top:14px; }
+      .save-box textarea{ width:100%; min-height:86px; resize:vertical; border:1px solid var(--line); border-radius:9px; background:var(--panel2); color:var(--ink); padding:9px 10px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.78rem; line-height:1.5; word-break:break-all; }
+      .save-box textarea:focus{ outline:2px solid var(--gold2); outline-offset:1px; }
+      .save-btns{ display:flex; gap:8px; flex-wrap:wrap; margin-top:9px; }
+      .save-btns button{ flex:1 1 120px; min-height:44px; }
+      .save-note{ font-size:.83rem; color:var(--ink2); line-height:1.65; margin-top:6px; }
+      .save-status{ font-size:.85rem; margin-top:8px; min-height:1.3em; }
+      .save-status.ok{ color:var(--good); font-weight:700; }
+      .save-status.err{ color:var(--red); font-weight:700; }
+      /* 武器等级 / 图鉴 / 极品推荐 */
+      .wlv-badge{ display:inline-block; background:var(--ink); color:var(--bg); border-radius:6px; padding:1px 8px; font-size:.78rem; font-weight:800; vertical-align:2px; }
+      .wlv-badge.hi{ background:var(--gold); color:#fff; }
+      .codex-note{ font-size:.85rem; color:var(--ink2); line-height:1.65; margin:6px 0 10px; }
+      .codex-table{ width:100%; border-collapse:collapse; font-size:.84rem; margin:6px 0 4px; }
+      .codex-table th,.codex-table td{ border:1px solid var(--line); padding:6px 7px; text-align:center; }
+      .codex-table th{ background:var(--panel2); font-size:.78rem; }
+      .codex-table td:first-child,.codex-table th:first-child{ text-align:left; font-weight:700; }
+      .codex-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:8px; margin-top:8px; }
+      .codex-cell{ border:1px solid var(--line); border-radius:10px; background:var(--panel2); padding:8px 6px; text-align:center; font-size:.8rem; }
+      .codex-cell .cv{ height:74px; display:flex; align-items:center; justify-content:center; }
+      .codex-cell .cv svg{ height:70px; }
+      .codex-cell.locked{ opacity:.48; filter:grayscale(.7); }
+      .codex-cell .seen{ font-size:.7rem; font-weight:800; color:var(--good); }
+      .codex-cell .unseen{ font-size:.7rem; color:var(--ink2); }
+      .drop-bar{ height:8px; border-radius:4px; background:color-mix(in srgb, var(--line) 55%, transparent); overflow:hidden; margin-top:3px; }
+      .drop-bar > i{ display:block; height:100%; }
+      .reco-banner{ border-radius:10px; padding:10px 12px; margin-top:10px; font-size:.9rem; line-height:1.6; display:none; }
+      .reco-banner.show{ display:block; }
+      .reco-banner.premium{ background:linear-gradient(135deg,#3a2410,#5a3410); color:#ffe9b0; border:1px solid #e8bc55; box-shadow:0 0 18px rgba(232,188,85,.35); }
+      @media (prefers-color-scheme: light){ .reco-banner.premium{ background:#fff3d6; color:#6b4a00; } }
+      .reco-banner.good{ background:color-mix(in srgb, var(--good) 14%, var(--panel2)); border:1px solid var(--good); color:var(--ink); }
+      .reco-banner b{ font-size:1rem; }
+      .modal.premium-modal{ border:2px solid #e8bc55; box-shadow:0 0 0 4px rgba(232,188,85,.22), 0 16px 48px rgba(0,0,0,.5); }
+      .vs-card.premium-card{ border-color:#e8bc55; box-shadow:0 0 14px rgba(232,188,85,.35) inset; }
+      .premium-tag{ display:inline-block; background:#d63c2f; color:#fff; font-weight:900; font-size:.74rem; border-radius:5px; padding:1px 7px; margin-left:5px; vertical-align:2px; animation:glowPulse 1.2s ease-in-out infinite; }
+      .super-tag{ display:inline-block; background:linear-gradient(90deg,#d63c2f,#e07b1f,#c08f00); color:#fff; font-weight:900; font-size:.78rem; border-radius:5px; padding:2px 9px; margin-left:5px; vertical-align:2px; box-shadow:0 0 12px rgba(224,123,31,.65); animation:glowPulse 1s ease-in-out infinite; }
+      .ult-tag{ display:inline-block; background:#23211c; color:#ffd94e; border:1px solid #ffd94e; font-weight:900; font-size:.74rem; border-radius:5px; padding:1px 7px; margin-left:5px; vertical-align:2px; }
+      .reco-banner.super{ background:linear-gradient(135deg,#4a0f0f,#7a2b0a 55%,#5a4300); color:#fff3d6; border:2px solid #ffd94e; box-shadow:0 0 26px rgba(255,217,78,.55); text-align:center; }
+      @media (prefers-color-scheme: light){ .reco-banner.super{ background:linear-gradient(135deg,#ffe9a8,#ffd0a0); color:#5a1a00; } }
+      .reco-banner.super b{ font-size:1.22rem; letter-spacing:.04em; }
+      .modal.super-modal{ border:3px solid #ffd94e; box-shadow:0 0 0 6px rgba(255,217,78,.28), 0 0 44px rgba(224,123,31,.55), 0 16px 48px rgba(0,0,0,.5); }
+      .vs-card.super-card{ border:2px solid #ffd94e; box-shadow:0 0 20px rgba(255,217,78,.5) inset, 0 0 16px rgba(224,123,31,.35); }
+      .super-flash{ position:fixed; inset:0; z-index:110; pointer-events:none; display:none; align-items:center; justify-content:center; background:radial-gradient(ellipse at center, rgba(255,217,78,.34), rgba(214,60,47,.14) 55%, transparent 75%); }
+      .super-flash.show{ display:flex; animation:superFlash 1.6s ease forwards; }
+      .super-flash .sf-in{ font-family:"Noto Serif SC",serif; font-weight:900; font-size:2rem; color:#fff; text-shadow:0 2px 18px rgba(214,60,47,.9), 0 0 34px rgba(255,217,78,.95); text-align:center; padding:0 16px; }
+      .super-flash .sf-in small{ display:block; font-family:"Noto Sans SC",sans-serif; font-size:1rem; font-weight:800; margin-top:6px; }
+      @keyframes superFlash{ 0%{ opacity:0;} 18%{ opacity:1;} 70%{ opacity:1;} 100%{ opacity:0;} }
+      @media (prefers-reduced-motion: reduce){ .super-flash.show{ animation-duration:.01s; } .super-tag{ animation:none; } }
+      .glow-pulse{ animation:glowPulse 1.6s ease-in-out infinite; }
+      @keyframes glowPulse{ 0%,100%{ filter:brightness(1);} 50%{ filter:brightness(1.22);} }
+      @media (prefers-reduced-motion: reduce){ .floater{ animation-duration:.01s; } .glow-pulse{ animation:none; }
+        .fighter .fig svg, .weapon-view > svg, .skill-btn:not(:disabled){ animation:none; }
+        .arena.shake, .arena.shake-big, .fighter.melee-atk, .fighter.cast-atk, .fighter.knock, .fighter.hurt-flash .fig svg{ animation:none; }
+        .fx-slash, .fx-particle, .fx-ring, .fx-groundring, .fx-beam, .fx-proj, .fx-orb, .fx-bubble, .fx-shard{ animation-duration:.01s; } }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="topbar">
+        <div class="topbar-in">
+          <span class="lv-badge" id="tb-level">Lv.1</span>
+          <span class="el-badge el-fire" id="tb-element">火</span>
+          <span class="res"><span class="dot" style="background:#d9a83f"></span><span id="tb-gold">0</span><small>金币</small></span>
+          <span class="res"><span class="dot" style="background:#7d8aa0"></span><span id="tb-stones">0</span><small>强化石</small></span>
+          <span class="res"><span class="dot" style="background:#b07fd4"></span><span id="tb-swap">0</span><small>换灵石</small></span>
+          <span class="res"><span class="dot" style="background:#d84b3a"></span><span id="tb-potion">0</span><small>药水</small></span>
+          <span class="res" style="margin-left:auto"><small>战力</small><span id="tb-power">0</span></span>
+        </div>
+      </div>
+
+      <nav class="tabs" id="tabs">
+        <button class="tab-btn active" data-tab="battle">⚔ 战斗</button>
+        <button class="tab-btn" data-tab="stages">关卡</button>
+        <button class="tab-btn" data-tab="hero">人物</button>
+        <button class="tab-btn" data-tab="weapon">武器</button>
+        <button class="tab-btn" data-tab="codex">图鉴</button>
+        <button class="tab-btn" data-tab="bag">背包</button>
+      </nav>
+
+      <div class="grid">
+        <section class="card panel active" id="panel-battle">
+          <div class="arena" id="arena">
+            <div class="stage-name" id="arena-stage">第 1 关<small>灰烬村外</small></div>
+            <div class="progress-pips"><span id="pip-label">进度</span><div class="pips" id="pips"></div></div>
+            <div class="fighter hero" id="hero-fig">
+              <div class="fig" id="hero-fig-in"></div>
+              <div class="bar hp"><i id="hero-hpbar" style="width:100%"></i></div>
+              <div class="bar-txt" id="hero-hptxt"></div>
+              <div class="fname">沈砚</div>
+            </div>
+            <div class="fighter foe" id="foe-fig">
+              <div class="fig" id="foe-fig-in"></div>
+              <div class="ftag" id="foe-tag"></div>
+              <div class="bar ehp"><i id="foe-hpbar" style="width:100%"></i></div>
+              <div class="bar-txt" id="foe-hptxt"></div>
+              <div class="fname" id="foe-name">—</div>
+            </div>
+            <div class="fx-layer" id="fx-layer"></div>
+            <div class="statusline" id="statusline"></div>
+            <div class="start-gate" id="start-gate">
+              <div class="sg-card">
+                <div class="sg-kicker" id="sg-kicker">第 1 关</div>
+                <div class="sg-title serif" id="sg-title">灰烬村外</div>
+                <div class="sg-desc" id="sg-desc"></div>
+                <div class="sg-row">
+                  <span class="el-badge el-fire" id="sg-element">火属性</span>
+                  <button id="sg-reroll">随机切换属性</button>
+                </div>
+                <div class="sg-sub" id="sg-reroll-info"></div>
+                <div class="sg-sub" id="sg-weapon"></div>
+                <button class="primary sg-start" id="btn-start">⚔ 开始闯关</button>
+                <div class="sg-links">
+                  <button class="ghost" id="sg-go-hero">去人物页调属性</button>
+                  <button class="ghost" id="sg-go-weapon">去武器页强化</button>
+                </div>
+                <div class="sg-sub">点开始之前战斗不会打响，放心调整</div>
+              </div>
+            </div>
+          </div>
+          <div class="controls">
+            <button class="atk primary" id="btn-attack">⚔ 攻击</button>
+            <button class="skill-btn" id="btn-skill" disabled>无武器技能</button>
+            <button id="btn-potion">🧪 药水</button>
+            <button id="btn-auto">自动战斗：关</button>
+            <button id="btn-idle">挂机：关</button>
+          </div>
+          <div class="log" id="log"></div>
+        </section>
+
+        <section class="card panel" id="panel-stages">
+          <h2>关卡 <span class="sub">击败本关所有怪物后挑战 Boss，通关解锁下一关；可回头刷已通关的关卡攒材料，点关卡即可前往</span></h2>
+          <div class="stage-strip" id="stage-strip"></div>
+        </section>
+
+        <section class="card panel" id="panel-hero">
+            <h2>沈砚 <span class="sub">满级 100 级</span></h2>
+            <div class="hero-head">
+              <div class="figbox" id="hero-portrait"></div>
+              <div style="flex:1 1 auto; min-width:0">
+                <div class="meter-row"><span>生命</span><span id="hp-txt"></span></div>
+                <div class="meter hp"><i id="hp-bar" style="width:100%"></i></div>
+                <div class="meter-row"><span>经验</span><span id="exp-txt"></span></div>
+                <div class="meter exp"><i id="exp-bar" style="width:0%"></i></div>
+              </div>
+            </div>
+            <div class="stat-grid">
+              <div>攻击 <b id="st-atk">0</b></div>
+              <div>暴击率 <b id="st-crit">0%</b></div>
+              <div>已通关 <b id="st-clear">0 关</b></div>
+              <div>击杀 <b id="st-kills">0</b></div>
+            </div>
+            <div class="resonance" id="resonance"></div>
+            <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center">
+              <button id="btn-reroll">随机切换属性</button>
+              <span class="enh-info" id="reroll-info"></span>
+            </div>
+          </section>
+
+        <section class="card panel" id="panel-weapon">
+            <h2>武器 <span class="sub">装备栏只有一格——全身上下，只认这一把</span></h2>
+            <div class="weapon-stage">
+              <div class="weapon-view" id="weapon-view"></div>
+              <div class="weapon-info">
+                <div class="wname" id="w-name">—</div>
+                <div class="wmeta" id="w-meta"></div>
+                <div class="wstats">
+                  <span>武器等级</span><b id="w-lv">Lv.1</b>
+                  <span>基础攻击</span><b id="w-atk">0</b>
+                  <span>强化加成</span><b id="w-enh">+0</b>
+                  <span>宝石加成</span><b id="w-gem">0</b>
+                  <span>实际攻击</span><b id="w-total">0</b>
+                </div>
+                <div id="w-skill"></div>
+              </div>
+            </div>
+            <div class="enh-row">
+              <button class="primary" id="btn-enhance">强化武器</button>
+              <span class="enh-info" id="enh-info"></span>
+            </div>
+            <div style="margin-top:26px; font-weight:700; font-size:.9rem">宝石镶嵌 <span style="color:var(--ink2); font-weight:500; font-size:.78rem">孔数由武器品质决定，宝石等级越高加成越高</span></div>
+            <div class="sockets" id="sockets"></div>
+        </section>
+
+        <section class="card panel" id="panel-bag">
+            <h2>武器包裹 <span class="sub">掉落时自动和当前装备对比：属性更好的留在这里，不如当前装备的直接熔炼成金币</span></h2>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap">
+              <button class="danger" id="btn-smelt-all">一键分解全部</button>
+              <span class="enh-info" id="bag-info"></span>
+            </div>
+            <div id="weapon-bag-list"></div>
+            <h2 style="margin-top:22px">宝石背包 <span class="sub">打怪、Boss 与等级奖励掉落，点「镶嵌」装到当前武器上</span></h2>
+            <div id="gem-list"></div>
+            <h2 style="margin-top:22px">材料与补给</h2>
+            <div class="mat-row">
+              <span class="mat">强化石 <b id="mat-stones">0</b><br /><small style="color:var(--ink2)">强化武器、熔炼武器可得</small></span>
+              <span class="mat">换灵石 <b id="mat-swap">0</b><br /><small style="color:var(--ink2)">Boss 掉落，10 级后换属性用</small></span>
+            </div>
+            <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap">
+              <button id="btn-buy-potion">购买药水（50 金币）</button>
+              <button id="btn-story">重温序章</button>
+            </div>
+            <div class="save-box">
+              <h2 style="margin-top:0">存档码 <span class="sub">不用登录，靠一串码存取全部进度</span></h2>
+              <div class="save-note">点「导出存档」生成存档码，复制下来自己保存好（比如存到微信收藏里）。换设备、换浏览器或刷新页面后，回来点「导入存档」，把码粘贴进来就能恢复：人物等级与属性、当前武器（武器等级 / 强化 / 镶嵌宝石）、武器包裹、金币、强化石、换灵石、宝石背包、关卡进度和图鉴收集都在里面。</div>
+              <textarea id="save-code" placeholder="点「导出存档」后，存档码会出现在这里；导入时把存档码粘贴到这里，再点「导入存档」。" spellcheck="false"></textarea>
+              <div class="save-btns">
+                <button class="primary" id="btn-export-save">导出存档</button>
+                <button id="btn-copy-save">一键复制</button>
+                <button id="btn-import-save">导入存档</button>
+              </div>
+              <div class="save-status" id="save-status" aria-live="polite"></div>
+            </div>
+            <ul class="howto" style="margin:12px 0 0; padding-left:18px">
+              <li>打怪掉落的武器会自动和当前装备对比：属性更好的留进上方武器包裹（点「换上」即可装备，旧武器会放回包裹），不如当前装备的直接熔炼成金币，不用再手动抉择；包裹攒多了可用「一键分解全部」一次清掉换金币。</li>
+              <li>挂机模式（战斗页开启）：自动开战、自动攻击与放技能、低血量自动喝药、战败自动重来、通关自动前往下一关，掉落按上面的规则自动处理，放着就能刷。</li>
+              <li>史诗及以上武器自带随机技能；武器属性与人物属性一致时触发「共鸣」：伤害 +25%，技能效果 +50%。</li>
+              <li>Boss 必掉武器 + 必出稀有材料：换灵石 ×1、强化石一包、高阶宝石 ×1，每次都有。</li>
+              <li>第 7 关起 Boss 必出史诗以上极品武器；第 8 关起还有机会爆出五大至强武器与「超级极品」，掉落时会强提示推荐换上。</li>
+              <li>属性在 10 级前可免费随机切换；10 级后锁定，需 3 颗换灵石才能更换。</li>
+              <li>每升 10 级有等级奖励：随机宝石 + 换灵石 + 金币。</li>
+            </ul>
+        </section>
+
+        <section class="card panel" id="panel-codex">
+          <h2>装备图鉴 <span class="sub">品质 × 武器类型 × 属性，共 150 种组合；掉到或换上过的会点亮</span></h2>
+          <div id="codex-progress"></div>
+          <div style="font-weight:800; margin-top:14px">品质与掉率 <span style="color:var(--ink2); font-weight:500; font-size:.78rem">关卡越深，低级装备掉得越少，高品质越来越多（普通怪掉率）</span></div>
+          <div id="codex-rarity"></div>
+          <div style="font-weight:800; margin-top:16px">武器等级 <span style="color:var(--ink2); font-weight:500; font-size:.78rem">每把武器都有自己的等级，等级越高基础攻击越强</span></div>
+          <div class="codex-note" id="codex-wlv"></div>
+          <div style="font-weight:800; margin-top:14px">五大至强武器 <span style="color:var(--ink2); font-weight:500; font-size:.78rem">每种形态各有一把，全游戏最强；只出自第 8 关起的后期 Boss 与无尽深渊 Boss</span></div>
+          <div class="codex-grid" id="codex-ults" style="grid-template-columns:repeat(auto-fill,minmax(128px,1fr))"></div>
+          <div style="font-weight:800; margin-top:10px">武器类型图鉴</div>
+          <div class="codex-grid" id="codex-types"></div>
+          <div style="font-weight:800; margin-top:16px">技能图鉴 <span style="color:var(--ink2); font-weight:500; font-size:.78rem">史诗及以上武器随机自带，同属性共鸣时效果 +50%</span></div>
+          <div id="codex-skills"></div>
+          <div style="font-weight:800; margin-top:16px">已见装备一览 <span style="color:var(--ink2); font-weight:500; font-size:.78rem">按品质统计你见过的组合数</span></div>
+          <div id="codex-seen"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- 剧情弹窗 -->
+    <div class="overlay" id="dlg-overlay">
+      <div class="modal">
+        <div class="dlg-speaker" id="dlg-speaker">旁白</div>
+        <div class="dlg-text" id="dlg-text"></div>
+        <div class="dlg-foot">
+          <span class="dlg-dots" id="dlg-dots"></span>
+          <span style="display:flex; gap:8px">
+            <button class="ghost" id="dlg-skip">跳过</button>
+            <button class="primary" id="dlg-next">继续 ▸</button>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 掉落对比弹窗 -->
+    <div class="overlay" id="loot-overlay">
+      <div class="modal" id="loot-modal">
+        <h3 id="loot-title">武器掉落！</h3>
+        <div style="font-size:.88rem; color:var(--ink2)" id="loot-from"></div>
+        <div class="reco-banner" id="loot-reco"></div>
+        <div class="vs">
+          <div class="vs-card" id="loot-cur"></div>
+          <div class="vs-mid">VS</div>
+          <div class="vs-card" id="loot-new"></div>
+        </div>
+        <div class="loot-btns">
+          <button class="primary" id="loot-equip-gold">换上新武器<small>旧武器熔炼为金币</small></button>
+          <button class="primary" id="loot-equip-stone">换上新武器<small>旧武器熔炼为强化石</small></button>
+          <button id="loot-smelt-gold">不换，熔炼新武器<small>换成金币</small></button>
+          <button id="loot-smelt-stone">不换，熔炼新武器<small>换成强化石</small></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 通用提示弹窗 -->
+    <div class="overlay" id="msg-overlay">
+      <div class="modal" style="max-width:440px">
+        <h3 id="msg-title">提示</h3>
+        <div id="msg-text" style="line-height:1.7"></div>
+        <div style="margin-top:16px; text-align:right"><button class="primary" id="msg-ok">知道了</button></div>
+      </div>
+    </div>
+
+    <div class="super-flash" id="super-flash"><div class="sf-in">👑 超级极品掉落！<small id="super-flash-sub"></small></div></div>
+    <div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ============ 基础数据 ============ */
+var ELEMENTS = {
+  fire:   { name:"火", color:"#d64f1e", cls:"el-fire" },
+  ice:    { name:"冰", color:"#2279b8", cls:"el-ice" },
+  light:  { name:"光", color:"#c08f00", cls:"el-light" },
+  poison: { name:"毒", color:"#4d8f33", cls:"el-poison" },
+  none:   { name:"无", color:"#8a8578", cls:"el-none" }
+};
+var EL_KEYS = ["fire","ice","light","poison"];
+var RARITIES = [
+  { name:"凡品", color:"#8f8a7d", mult:1.0,  sockets:0, dropW:52 },
+  { name:"精良", color:"#3f9e58", mult:1.35, sockets:1, dropW:27 },
+  { name:"稀有", color:"#2f7fd0", mult:1.8,  sockets:1, dropW:13 },
+  { name:"史诗", color:"#9b4dca", mult:2.45, sockets:2, dropW:5.5 },
+  { name:"传说", color:"#e07b1f", mult:3.3,  sockets:2, dropW:2 },
+  { name:"神话", color:"#d63c2f", mult:4.5,  sockets:3, dropW:0.5 }
+];
+var WTYPES = [
+  { key:"sword", name:"剑" }, { key:"blade", name:"刀" }, { key:"staff", name:"法杖" },
+  { key:"hammer", name:"锤" }, { key:"fan", name:"扇" }
+];
+var WNAME_PRE = {
+  fire:["烈焰","熔心","赤霄","焚天"], ice:["寒霜","极冰","玄霜","凛冬"],
+  light:["晨曦","圣辉","破晓","耀阳"], poison:["蚀骨","瘴纹","蛇吻","腐心"],
+  none:["沉铁","裂风","断岳","孤锋"]
+};
+var WNAME_CORE = {
+  sword:["长剑","重剑","断剑","古剑"], blade:["弯刀","斩刀","环刀","陌刀"],
+  staff:["法杖","权杖","灵杖","星杖"], hammer:["战锤","重锤","碎星锤","镇岳锤"],
+  fan:["铁扇","玉扇","流云扇","千机扇"]
+};
+var WNAME_SUF = ["","·试作","·残响","·低语","·之痕","·挽歌","·天工"];
+var SKILLS = [
+  { key:"flame", el:"fire",   name:"烈焰冲击", cd:8,  desc:"造成 220% 伤害，并点燃敌人（每秒 30% 伤害，持续 3 秒）" },
+  { key:"frost", el:"ice",    name:"极寒新星", cd:9,  desc:"造成 180% 伤害，并冻结敌人 2 秒" },
+  { key:"holy",  el:"light",  name:"圣光审判", cd:10, desc:"造成 200% 伤害，并回复自身 15% 生命" },
+  { key:"venom", el:"poison", name:"剧毒爆发", cd:8,  desc:"造成 150% 伤害，并使敌人中毒（每秒 40% 伤害，持续 4 秒）" },
+  { key:"combo", el:"any",    name:"疾风连斩", cd:7,  desc:"快速斩击 3 次，每次 85% 伤害" },
+  { key:"drain", el:"any",    name:"噬血狂宴", cd:11, desc:"造成 190% 伤害，并吸取伤害 60% 的生命" },
+  { key:"crush", el:"any",    name:"破军一击", cd:12, desc:"蓄力重击，造成 320% 伤害" }
+];
+var MONSTER_KINDS = ["slime","wolf","skeleton","bat","golem","imp"];
+var STAGES = [
+  { name:"灰烬村外", ch:1, mons:["灰烬野狼","蚀气史莱姆","游荡残骸"], boss:"灰烬狼王", mk:"wolf",
+    pre:[["旁白","千年前，镇界神剑「衡天」折断，封印崩裂，蚀气溢出人间。灰烬村一夜成墟，只剩少年沈砚一人。"],
+         ["沈砚","这是……一把断剑？剑柄上还刻着字。"],
+         ["阿烬","咳咳……睡了一千年，总算有人把我捡起来了。小子，我叫阿烬，是这把剑的剑灵。"],
+         ["阿烬","衡天断成四截剑印，散落在冰、火、光、毒四方之地。你身上正流着其中一枚剑印的血——你的属性，就是它认的路。"],
+         ["沈砚","那就一关一关打过去，把四枚剑印都找回来。"]],
+    post:[["阿烬","狼王倒下了。看见没，它守着的石碑上，就是第一枚剑印的线索。"],
+          ["沈砚","碑上写着：四印归一，衡天重铸。我们走。"]] },
+  { name:"断碑林", ch:1, mons:["碑林石傀","蚀气史莱姆","游荡残骸"], boss:"碑林守卫·石魁", mk:"golem",
+    pre:[["阿烬","这片林子里的石碑，都是当年铸剑师的墓碑。石魁守在这里一千年，不认人，只认剑。"],
+         ["沈砚","那就让它认一认——我手里这把，就是衡天。"]],
+    post:[["石魁","衡天……归位……老奴，恭送……"],
+          ["阿烬","它化成石粉了。别愣着，第一枚剑印的碎片就在它胸口——拿好，这是重铸的第一步。"]] },
+  { name:"寒潭渡口", ch:2, mons:["寒潭水鬼","冰牙鱼妖","蚀气史莱姆"], boss:"寒潭蛟", mk:"slime",
+    pre:[["旁白","北行三日，寒潭。潭水终年不冻，因为潭底压着冰之剑印，寒气全被它吸走了。"],
+         ["阿烬","潭里那条蛟，把剑印当成了自己的内丹。你要拿，它不会给。"],
+         ["沈砚","那就打到它给。"]],
+    post:[["阿烬","冰之剑印，到手了。感觉到了吗？剑身的裂纹合上了一道。"],
+          ["沈砚","下一枚在哪？"],["阿烬","往南。火山口的矿洞里，有人比我们先到了一步……"]] },
+  { name:"熔火矿洞", ch:2, mons:["熔火魔像","矿洞火蝠","熔岩史莱姆"], boss:"熔心魔像", mk:"golem",
+    pre:[["旁白","矿洞深处，魔君的爪牙抢先一步，唤醒熔心魔像，想熔掉火之剑印。"],
+         ["阿烬","要是剑印被熔了，衡天就永远缺一角。快！"],
+         ["沈砚","放心，它熔不掉——我比它先到。"]],
+    post:[["阿烬","火之剑印！好险，就差一炷香。"],
+          ["沈砚","两枚了。阿烬，你的声音……比刚见面时清楚多了。"],
+          ["阿烬","剑印归位，我自然就醒得多些。走吧，前面那条回廊，没有光。"]] },
+  { name:"无光回廊", ch:3, mons:["影蝠","无光骑士影","蚀气残骸"], boss:"无光骑士", mk:"skeleton",
+    pre:[["阿烬","光之剑印就封在这条回廊尽头。蚀气最怕光，所以它们把这里变成了最黑的地方。"],
+         ["沈砚","看不见路，就听剑的声音。你指路，我出剑。"]],
+    post:[["无光骑士","光……终于……回来了……谢……谢……"],
+          ["阿烬","他原本是守印的骑士，被蚀气困了一千年。安息吧。光之剑印，归位。"]] },
+  { name:"瘴气沼泽", ch:3, mons:["瘴气毒蛙","沼泽史莱姆","腐尸行者"], boss:"瘴母", mk:"imp",
+    pre:[["旁白","最后一枚毒之剑印，沉在沼泽最深处。瘴母盘踞于此，以毒养毒，与剑印融为一体。"],
+         ["阿烬","小心，它的毒和剑印的毒同源——你的剑能克它，但你的人未必扛得住。"],
+         ["沈砚","扛不住也要扛。四枚剑印，就差这一枚。"]],
+    post:[["阿烬","四印……齐了！沈砚，剑身在发烫——衡天要醒了。"],
+          ["沈砚","那前面，就是最后一战了？"],
+          ["阿烬","没那么简单。魔君无咎不会等我们铸好剑，它会先来抢。"]] },
+  { name:"沉钟塔", ch:3, mons:["钟塔守卫","影蝠","腐尸行者"], boss:"沉钟巨像", mk:"golem",
+    pre:[["旁白","沉钟塔，铸剑师一脉最后的祭坛。只有在这里敲响沉钟，才能以四印重铸衡天。"],
+         ["阿烬","巨像是祭坛的守卫，不敲钟，它不让路。这是规矩——打赢它，钟就是你的。"]],
+    post:[["旁白","钟声响彻三界。断剑凌空，四印归位，衡天重铸！"],
+          ["阿烬","沈砚，从今天起，你手里的不再是断剑。是衡天。"],
+          ["沈砚","那就带着它，去把这场祸乱了结。"]] },
+  { name:"裂空峡谷", ch:4, mons:["裂空翼魔","蚀气魔兵","影蝠"], boss:"裂空翼魔君", mk:"bat",
+    pre:[["阿烬","魔君派翼魔君封锁了通往天门的峡谷。它在拖时间——天门之后，无咎正在吞噬界壁。"],
+         ["沈砚","那就把天捅个窟窿，从它身上过去。"]],
+    post:[["阿烬","峡谷通了。抬头看——天门就在云层上面。"],
+          ["沈砚","走。这一路打上来，就为了门后那一战。"]] },
+  { name:"王座废墟", ch:4, mons:["废墟禁卫","蚀气魔兵","无光骑士影"], boss:"废王·赫连", mk:"skeleton",
+    pre:[["旁白","千年前的人间帝王赫连，为求长生投靠魔君，如今只剩一具守着空王座的枯骨。"],
+         ["赫连","衡天……又是衡天……当年断你的人，是朕……"],
+         ["阿烬","沈砚小心！当年就是他勾结魔君，从背后断了衡天！"],
+         ["沈砚","那这一剑，连一千年前的账一起算。"]],
+    post:[["赫连","长生……原来……是空……"],
+          ["阿烬","他到死才明白。别为他停留，无咎就在天门后面等着我们。"]] },
+  { name:"四象祭坛", ch:4, mons:["四象傀儡·火","四象傀儡·冰","四象傀儡·毒"], boss:"四象傀儡·光", mk:"golem",
+    pre:[["阿烬","天门前的最后试炼：四象傀儡，对应冰、火、光、毒四印。打赢它们，等于四印真正认你为主。"],
+         ["沈砚","我的属性只占一象，其余三象呢？"],
+         ["阿烬","用你的剑告诉它们——四象本是一体。"]],
+    post:[["阿烬","四象低头了。沈砚，你现在挥出的每一剑，都带着四种力量。"],
+          ["沈砚","天门，开了。"]] },
+  { name:"天门残阶", ch:4, mons:["天门守卫影","裂空翼魔","蚀气魔兵"], boss:"天门守将·白泽影", mk:"wolf",
+    pre:[["白泽影","吾乃天门守将。千年以来，过此门者，要么成神，要么成灰。"],
+         ["沈砚","我哪个都不选。我只进去杀了无咎，然后回家。"],
+         ["白泽影","好一个回家。那便让吾看看，你的剑够不够格！"]],
+    post:[["白泽影","哈哈哈……好剑，好人。去吧——门后那东西，不配活着。"],
+          ["阿烬","最后一阶了。沈砚，无论结果如何……谢谢你把我捡起来。"],
+          ["沈砚","别说得像告别。打完这一仗，你还得陪我回村里看看。"]] },
+  { name:"噬界之心", ch:4, mons:["噬界魔兵","噬界翼魔","噬界傀儡"], boss:"噬界魔君·无咎", mk:"imp",
+    pre:[["无咎","衡天……一千年了。断得了第一次，就断得了第二次。"],
+         ["沈砚","一千年前断剑的人已经化成灰了。今天站在这里的，是我。"],
+         ["阿烬","沈砚，它的弱点在胸口的界核——我喊一二三，我们一起出剑！"],
+         ["无咎","来！让本君看看，重铸的衡天有几分斤两！"]],
+    post:[["无咎","不可能……本君筹谋千年……竟败在一介凡人手里……"],
+          ["阿烬","界核碎了，蚀气在退。沈砚，我们……赢了。"],
+          ["旁白","天门崩塌，蚀气消散。人间重见天光。灰烬村的废墟上，沈砚把衡天插回村口的土地——剑在人在，村子会重新长出来的。"],
+          ["阿烬","（轻声）故事还没完呢。界壁之外，还有更深的深渊……等你想打了，我们随时出发。（无尽深渊已开启）"]] }
+];
+function endlessStage(n){
+  var idx = (n - 13) % STAGES.length;
+  var base = STAGES[idx];
+  var depth = Math.floor((n - 13) / STAGES.length) + 1;
+  return { name:"无尽深渊·" + base.name, ch: base.ch, mons: base.mons, boss: base.boss + "·深渊", mk: base.mk, pre:null, post:null, depth:depth };
+}
+function stageData(n){ return n <= STAGES.length ? STAGES[n-1] : endlessStage(n); }
+
+/* ============ 工具 ============ */
+function $(id){ return document.getElementById(id); }
+function rnd(a,b){ return a + Math.random()*(b-a); }
+function ri(a,b){ return Math.floor(rnd(a,b+1)); }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+function fmt(n){ return Math.floor(n).toLocaleString("zh-CN"); }
+function escHtml(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; }); }
+var uid = 1;
+
+/* ============ 武器 / 宝石生成 ============ */
+/* 掉率权重：关卡越深（prog 越大），凡品/精良权重衰减越明显，高品质权重上升——低级装备随关卡减少 */
+function rarityWeights(prog, bossDrop){
+  prog = Math.max(1, prog || 1);
+  var d = prog - 1;
+  return RARITIES.map(function(r, i){
+    var w;
+    if (i === 0) w = r.dropW * Math.max(0.10, 1 - d * 0.085) - (bossDrop ? 7 : 0);
+    else if (i === 1) w = r.dropW * Math.max(0.30, 1 - d * 0.05);
+    else if (i === 2) w = r.dropW * (1 + d * 0.045);
+    else w = r.dropW + d * i * 0.40 + (bossDrop ? i * 2.0 : 0);
+    if (bossDrop && i > 0) w += i * 1.6;
+    return Math.max(0.15, w);
+  });
+}
+function dropChances(prog, bossDrop){
+  var ws = rarityWeights(prog, bossDrop);
+  var tot = ws.reduce(function(s, v){ return s + v; }, 0);
+  return ws.map(function(v){ return v / tot * 100; });
+}
+function rollRarity(bossDrop, prog){
+  if (prog == null) prog = (typeof S !== "undefined" && S && S.stage) ? S.stage : 1;
+  var ws = rarityWeights(prog, bossDrop);
+  var total = ws.reduce(function(s, v){ return s + v; }, 0), x = Math.random() * total;
+  for (var k = 0; k < ws.length; k++){ x -= ws[k]; if (x <= 0) return k; }
+  return 0;
+}
+/* 武器等级：随关卡深度与品质成长，1~100 级；等级直接决定基础攻击 */
+function weaponLv(w){ return (w && (w.wlv || w.stageLv)) || 1; }
+function rollWeaponLevel(stageLv, rarity){
+  var base = Math.max(1, Math.round(stageLv));
+  return clamp(base + rarity + ri(0, 2) - 1, 1, 100);
+}
+function baseAtkForLevel(wlv, rarity){
+  return Math.round((6 + wlv * 2.7) * RARITIES[rarity].mult * rnd(0.9, 1.15));
+}
+function genWeapon(stageLv, bossDrop){
+  var prog = (typeof S !== "undefined" && S && S.stage) ? S.stage : Math.max(1, Math.round(stageLv / 2));
+  var rarity = rollRarity(bossDrop, prog);
+  var type = pick(WTYPES);
+  var elRoll = Math.random();
+  var el = elRoll < 0.22 ? "none" : pick(EL_KEYS);
+  var wlv = rollWeaponLevel(stageLv, rarity);
+  var base = baseAtkForLevel(wlv, rarity);
+  var w = {
+    id: uid++, type: type.key, typeName: type.name, el: el, rarity: rarity, wlv: wlv,
+    baseAtk: Math.round(base), enh: 0, gems: [], skill: null, stageLv: stageLv
+  };
+  var pre = pick(WNAME_PRE[el]), core = pick(WNAME_CORE[type.key]);
+  w.name = pre + core + (rarity >= 3 ? pick(WNAME_SUF.slice(2)) : (rarity >= 1 ? pick(WNAME_SUF.slice(0,3)) : ""));
+  if (rarity >= 3){
+    var pool = SKILLS.filter(function(s){ return s.el === "any" || s.el === el; });
+    if (!pool.length) pool = SKILLS.filter(function(s){ return s.el === "any"; });
+    var sk = pick(pool);
+    w.skill = { key: sk.key, name: sk.name, cd: sk.cd, desc: sk.desc, el: sk.el };
+  }
+  /* 普通掉落极小概率直接升格超级极品：神话 + 30% */
+  if (rarity === 5 && Math.random() < 0.30) makeSuper(w);
+  return w;
+}
+function genGem(minTier, maxTier){
+  var tier = ri(minTier, maxTier);
+  var el = Math.random() < 0.25 ? "none" : pick(EL_KEYS);
+  return { id: uid++, tier: tier, el: el,
+    atk: tier * ri(4,7) + ri(0, tier*2),
+    crit: tier >= 3 ? tier - 1 : 0,
+    name: (el === "none" ? "无瑕" : ELEMENTS[el].name + "纹") + "宝石·" + ["Ⅰ","Ⅱ","Ⅲ","Ⅳ","Ⅴ"][tier-1] + "阶" };
+}
+function weaponGemAtk(w){ return w.gems.reduce(function(s,g){ return s + (g ? g.atk : 0); }, 0); }
+function weaponGemCrit(w){ return w.gems.reduce(function(s,g){ return s + (g ? g.crit : 0); }, 0); }
+function weaponAtk(w){ return Math.round(w.baseAtk * (1 + w.enh * 0.08)) + weaponGemAtk(w); }
+function smeltGold(w){ return Math.round(18 + w.baseAtk * 1.6 + w.rarity * 26 + w.enh * 12 + weaponLv(w) * 4); }
+function smeltStones(w){ return 1 + w.rarity + Math.floor(w.enh / 3) + Math.floor(weaponLv(w) / 12); }
+/* 图鉴收集：品质×类型×属性 组合 */
+function codexKey(w){ return w.rarity + "|" + w.type + "|" + w.el; }
+function markDiscovered(w){
+  if (!w || typeof S === "undefined" || !S) return;
+  if (!S.discovered) S.discovered = {};
+  S.discovered[codexKey(w)] = true;
+  if (w.isUltimate){ if (!S.ults) S.ults = {}; S.ults[w.type] = true; }
+}
+/* ============ 超级极品附加效果（词缀） ============ */
+/* 词缀字段：ls吸血率 crit暴击率 critDmg暴伤加成 swiftC/swiftM追击概率/倍率 burstC/burstM爆裂概率/倍率 boss对Boss加成 guard减伤 cd冷却缩减 gold金币加成 stunC眩晕概率 */
+var GENERIC_AFFIXES = [
+  { key:"lifesteal", name:"噬魂", desc:"普攻吸取所造成伤害 8% 的生命", ls:0.08 },
+  { key:"crit", name:"破军", desc:"暴击率 +8%，暴击伤害 +40%", crit:0.08, critDmg:0.4 },
+  { key:"swift", name:"疾风", desc:"普攻 25% 概率追加一击（60% 伤害）", swiftC:0.25, swiftM:0.6 },
+  { key:"burst", name:"爆裂", desc:"普攻 20% 概率触发爆裂（额外 100% 伤害）", burstC:0.20, burstM:1.0 },
+  { key:"bossbane", name:"屠戮", desc:"对 Boss 伤害 +30%", boss:0.30 },
+  { key:"guardian", name:"不灭", desc:"受到的伤害降低 15%", guard:0.15 },
+  { key:"haste", name:"回响", desc:"武器技能冷却 −2 秒", cd:2 },
+  { key:"fortune", name:"鸿运", desc:"击杀金币 +50%", gold:0.5 }
+];
+function affixByKey(k){ for (var i = 0; i < GENERIC_AFFIXES.length; i++) if (GENERIC_AFFIXES[i].key === k) return GENERIC_AFFIXES[i]; return null; }
+function weaponAffixes(w){ if (!w) return []; if (w.affixes && w.affixes.length) return w.affixes; return w.affix ? [w.affix] : []; }
+function affixSum(w, field){ return weaponAffixes(w).reduce(function(s, a){ return s + (a[field] || 0); }, 0); }
+function randomAffix(excludeKeys){
+  var pool = GENERIC_AFFIXES.filter(function(a){ return (excludeKeys || []).indexOf(a.key) < 0; });
+  var a = pick(pool.length ? pool : GENERIC_AFFIXES);
+  return { key:a.key, name:a.name, desc:a.desc, ls:a.ls||0, crit:a.crit||0, critDmg:a.critDmg||0, swiftC:a.swiftC||0, swiftM:a.swiftM||0, burstC:a.burstC||0, burstM:a.burstM||0, boss:a.boss||0, guard:a.guard||0, cd:a.cd||0, gold:a.gold||0, stunC:a.stunC||0 };
+}
+/* 把一把神话武器升格为超级极品：数值 ×1.25 + 附加效果 */
+function makeSuper(w, extraAffix){
+  w.super = true;
+  w.baseAtk = Math.round(w.baseAtk * 1.25);
+  if (!w.affixes) w.affixes = [];
+  if (extraAffix) w.affixes.push(extraAffix);
+  if (!w.affixes.length) w.affixes.push(randomAffix([]));
+  return w;
+}
+/* ============ 五大至强武器：每种形态各一把，全游戏最强 ============ */
+var ULTIMATES = {
+  sword:  { name:"衡天·诛仙剑", typeName:"剑", sig:{ key:"sig_crit", name:"诛仙剑意", desc:"暴击率 +10%，暴击伤害 +50%", crit:0.10, critDmg:0.5 } },
+  blade:  { name:"裂界·开天魔刀", typeName:"刀", sig:{ key:"sig_vamp", name:"噬血狂刀", desc:"普攻吸取所造成伤害 10% 的生命", ls:0.10 } },
+  staff:  { name:"通天·星陨法杖", typeName:"法杖", sig:{ key:"sig_star", name:"星陨天罚", desc:"普攻 25% 概率召唤星陨（额外 120% 伤害）", burstC:0.25, burstM:1.2 } },
+  hammer: { name:"碎星·镇岳重锤", typeName:"锤", sig:{ key:"sig_stun", name:"碎星镇岳", desc:"对 Boss 伤害 +35%，普攻 15% 概率震晕敌人 1 秒", boss:0.35, stunC:0.15 } },
+  fan:    { name:"万象·流云千机扇", typeName:"扇", sig:{ key:"sig_gale", name:"千机疾风", desc:"普攻 30% 概率追加一击（70% 伤害）", swiftC:0.30, swiftM:0.7 } }
+};
+function genUltimate(stageLv){
+  var missing = WTYPES.filter(function(t){ return !(S.ults && S.ults[t.key]); });
+  var type = (missing.length && Math.random() < 0.65) ? pick(missing) : pick(WTYPES);
+  var def = ULTIMATES[type.key];
+  var el = pick(EL_KEYS);
+  var wlv = clamp(Math.round(stageLv) + 8 + ri(0, 4), 10, 100);
+  var sig = { key:def.sig.key, name:def.sig.name, desc:def.sig.desc, ls:def.sig.ls||0, crit:def.sig.crit||0, critDmg:def.sig.critDmg||0, swiftC:def.sig.swiftC||0, swiftM:def.sig.swiftM||0, burstC:def.sig.burstC||0, burstM:def.sig.burstM||0, boss:def.sig.boss||0, guard:def.sig.guard||0, cd:def.sig.cd||0, gold:def.sig.gold||0, stunC:def.sig.stunC||0 };
+  var second = randomAffix([sig.key]);
+  var w = { id: uid++, type: type.key, typeName: type.name, el: el, rarity: 5, wlv: wlv,
+    baseAtk: Math.round(baseAtkForLevel(wlv, 5) * 1.3), enh: 0, gems: [], skill: null, stageLv: stageLv,
+    name: def.name, isUltimate: true, super: true, affixes: [sig, second] };
+  var pool = SKILLS.filter(function(s){ return s.el === el || s.el === "any"; });
+  var sk = pick(pool);
+  w.skill = { key: sk.key, name: sk.name, cd: sk.cd, desc: sk.desc, el: sk.el };
+  return w;
+}
+/* Boss 武器：第 7 关起必出极品（史诗+）；第 8 关起有概率出至强武器 */
+function genBossWeapon(stageLv){
+  var prog = S.stage;
+  if (prog >= 8){
+    var ultChance = prog >= 13 ? 0.22 : (prog >= 10 ? 0.16 : 0.10);
+    if (Math.random() < ultChance) return genUltimate(stageLv);
+  }
+  if (prog >= 7){
+    var r = Math.random();
+    var rarity = r < 0.45 ? 3 : (r < 0.80 ? 4 : 5);
+    var type = pick(WTYPES);
+    var el = Math.random() < 0.15 ? "none" : pick(EL_KEYS);
+    var wlv = rollWeaponLevel(stageLv, rarity) + 2;
+    var w = { id: uid++, type: type.key, typeName: type.name, el: el, rarity: rarity, wlv: clamp(wlv, 1, 100),
+      baseAtk: baseAtkForLevel(clamp(wlv, 1, 100), rarity), enh: 0, gems: [], skill: null, stageLv: stageLv };
+    var pre = pick(WNAME_PRE[el]), core = pick(WNAME_CORE[type.key]);
+    w.name = pre + core + pick(WNAME_SUF.slice(2));
+    var pool = SKILLS.filter(function(s){ return s.el === "any" || s.el === el; });
+    if (!pool.length) pool = SKILLS.filter(function(s){ return s.el === "any"; });
+    var sk = pick(pool);
+    w.skill = { key: sk.key, name: sk.name, cd: sk.cd, desc: sk.desc, el: sk.el };
+    if (rarity === 5 && Math.random() < 0.5) makeSuper(w);
+    else if (rarity === 4 && Math.random() < 0.15) { w.super = true; w.baseAtk = Math.round(w.baseAtk * 1.18); w.affixes = [randomAffix([])]; }
+    return w;
+  }
+  return genWeapon(stageLv, true);
+}
+/* 极品 / 超级极品 / 推荐换装判定 */
+function isPremium(w){ return !!w && (w.rarity >= 4 || (w.rarity === 3 && S && S.weapon && weaponAtk(w) >= weaponAtk(S.weapon) * 1.15)); }
+function isSuperPremium(w){
+  if (!w) return false;
+  if (w.isUltimate || w.super) return true;
+  return w.rarity === 5 && S && S.weapon && weaponAtk(w) >= weaponAtk(S.weapon) * 1.4;
+}
+function recommendInfo(w){
+  var cur = S.weapon, reasons = [];
+  if (w.rarity > cur.rarity) reasons.push("品质更高：" + RARITIES[cur.rarity].name + " → " + RARITIES[w.rarity].name);
+  if (weaponLv(w) > weaponLv(cur)) reasons.push("武器等级更高：Lv." + weaponLv(cur) + " → Lv." + weaponLv(w) + "，基础攻击更强");
+  if (weaponAtk(w) > weaponAtk(cur)) reasons.push("实际攻击更高：+" + (weaponAtk(w) - weaponAtk(cur)));
+  if (w.skill && !cur.skill) reasons.push("自带技能「" + w.skill.name + "」，当前武器没有技能");
+  if (RARITIES[w.rarity].sockets > RARITIES[cur.rarity].sockets) reasons.push("宝石孔更多：" + RARITIES[cur.rarity].sockets + " → " + RARITIES[w.rarity].sockets + " 个");
+  if (w.el !== "none" && w.el === S.element && cur.el !== S.element) reasons.push("与你同为「" + ELEMENTS[S.element].name + "」属性，换上即触发共鸣 +25%");
+  weaponAffixes(w).forEach(function(a){ reasons.push("附加效果「" + a.name + "」：" + a.desc); });
+  var sup = isSuperPremium(w);
+  var premium = sup || isPremium(w);
+  var recommended = premium || weaponAtk(w) >= Math.max(1, weaponAtk(cur)) * 1.2 || w.rarity > cur.rarity || (!!w.skill && !cur.skill);
+  return { super: sup, premium: premium, recommended: recommended, reasons: reasons };
+}
+
+/* ============ 游戏状态 ============ */
+var S = {
+  lv: 1, exp: 0, hp: 0, gold: 150, stones: 10, swap: 0, potions: 3,
+  element: pick(EL_KEYS),
+  weapon: null, gemBag: [], discovered: {}, ults: {},
+  stage: 1, maxStage: 1, cleared: 0, kills: 0,
+  auto: false, idle: false, weaponBag: [], seenIntro: false, milestone: 0
+};
+S.weapon = { id: uid++, type:"sword", typeName:"剑", el:"none", rarity:0, wlv:1, baseAtk:9, enh:0, gems:[], skill:null, stageLv:1, name:"残锋·衡天（断）" };
+S.discovered[codexKey(S.weapon)] = true;
+function maxHp(){ return 110 + (S.lv - 1) * 20; }
+function baseAtk(){ return 10 + (S.lv - 1) * 2.2; }
+function expNeed(){ return Math.round(46 * Math.pow(S.lv, 1.32)); }
+function resonance(){ return S.weapon.el !== "none" && S.weapon.el === S.element; }
+function totalAtk(){
+  var a = baseAtk() + weaponAtk(S.weapon);
+  if (resonance()) a *= 1.25;
+  return Math.round(a);
+}
+function critRate(){ return 0.10 + weaponGemCrit(S.weapon) / 100 + affixSum(S.weapon, "crit"); }
+function critMult(){ return 1.8 + affixSum(S.weapon, "critDmg"); }
+function powerScore(){ return Math.round(totalAtk() * 3 + maxHp() * 0.6 + S.lv * 12); }
+
+/* ============ SVG 绘制 ============ */
+function gemSVG(el, tier, size){
+  var c = el === "none" ? "#b9b2a0" : ELEMENTS[el].color;
+  var inner = tier >= 4 ? '<circle cx="20" cy="19" r="5" fill="#fff" opacity=".75"/>' : "";
+  var ring = tier >= 5 ? '<path d="M20 2 L38 20 L20 38 L2 20 Z" fill="none" stroke="'+c+'" stroke-width="2" opacity=".55"/>' : "";
+  return '<svg viewBox="0 0 40 40" width="'+size+'" height="'+size+'">' + ring +
+    '<path d="M20 4 L34 16 L20 36 L6 16 Z" fill="'+c+'" opacity=".92"/>' +
+    '<path d="M6 16 L34 16 M20 4 L14 16 L20 36 M20 4 L26 16 L20 36" stroke="rgba(255,255,255,.55)" stroke-width="1.2" fill="none"/>' + inner + "</svg>";
+}
+function weaponSVG(w, h){
+  var rc = RARITIES[w.rarity].color;
+  var ec = w.el === "none" ? rc : ELEMENTS[w.el].color;
+  var ornate = w.rarity >= 2, ornate2 = w.rarity >= 4;
+  var glow = "";
+  if (w.enh >= 3 && w.enh < 6) glow = "drop-shadow(0 0 5px " + ec + ")";
+  else if (w.enh >= 6 && w.enh < 10) glow = "drop-shadow(0 0 10px " + ec + ") drop-shadow(0 0 3px #fff)";
+  else if (w.enh >= 10 && w.enh < 13) glow = "drop-shadow(0 0 14px " + ec + ") drop-shadow(0 0 6px " + rc + ")";
+  else if (w.enh >= 13) glow = "drop-shadow(0 0 18px " + ec + ") drop-shadow(0 0 9px #ffd94e)";
+  var cls = w.enh >= 10 ? ' class="glow-pulse"' : "";
+  var deco = "";
+  if (ornate) deco += '<circle cx="60" cy="98" r="4.5" fill="'+ec+'"/>';
+  if (ornate2) deco += '<path d="M38 30 Q60 12 82 30" stroke="'+rc+'" stroke-width="3" fill="none" opacity=".8"/><circle cx="60" cy="16" r="4" fill="'+rc+'"/>';
+  if (w.rarity >= 5) deco += '<path d="M30 60 L14 78 M90 60 L106 78" stroke="'+rc+'" stroke-width="3" opacity=".7"/>';
+  var body = "";
+  if (w.type === "sword"){
+    body = '<path d="M60 6 L67 22 L64 92 L60 100 L56 92 L53 22 Z" fill="'+rc+'"/>' +
+      '<rect x="42" y="98" width="36" height="7" rx="3" fill="#6b5636"/>' +
+      '<rect x="56" y="105" width="8" height="20" rx="3" fill="#4a3a26"/><circle cx="60" cy="129" r="5" fill="'+rc+'"/>';
+  } else if (w.type === "blade"){
+    body = '<path d="M52 8 Q86 30 80 96 L66 96 Q74 44 50 22 Z" fill="'+rc+'"/>' +
+      '<rect x="48" y="96" width="30" height="7" rx="3" fill="#6b5636"/>' +
+      '<rect x="57" y="103" width="8" height="20" rx="3" fill="#4a3a26"/><circle cx="61" cy="127" r="5" fill="'+rc+'"/>';
+  } else if (w.type === "staff"){
+    body = '<rect x="56" y="34" width="8" height="94" rx="4" fill="#6b4a2f"/>' +
+      '<path d="M60 4 L74 24 L60 44 L46 24 Z" fill="'+ec+'"/>' +
+      '<path d="M44 18 Q60 34 76 18" stroke="'+rc+'" stroke-width="4" fill="none"/>' +
+      (ornate ? '<circle cx="38" cy="34" r="4" fill="'+ec+'"/><circle cx="82" cy="34" r="4" fill="'+ec+'"/>' : "");
+  } else if (w.type === "hammer"){
+    body = '<rect x="30" y="14" width="60" height="30" rx="7" fill="'+rc+'"/>' +
+      '<rect x="38" y="20" width="44" height="18" rx="4" fill="'+ec+'" opacity=".45"/>' +
+      '<rect x="55" y="44" width="10" height="80" rx="4" fill="#6b4a2f"/><circle cx="60" cy="128" r="5" fill="'+rc+'"/>';
+  } else { /* fan */
+    body = '<path d="M60 122 L22 44 A52 52 0 0 1 98 44 Z" fill="'+rc+'" opacity=".9"/>' +
+      '<path d="M60 122 L34 52 M60 122 L60 40 M60 122 L86 52" stroke="#fff" stroke-width="2" opacity=".55"/>' +
+      '<path d="M30 58 A44 44 0 0 1 90 58" stroke="'+ec+'" stroke-width="4" fill="none"/>' +
+      '<circle cx="60" cy="124" r="6" fill="'+ec+'"/>';
+  }
+  return '<svg viewBox="0 0 120 136" style="height:'+h+'px; filter:'+(glow||"none")+'"'+cls+'>' + body + deco + "</svg>";
+}
+function heroSVG(){
+  var ec = ELEMENTS[S.element].color;
+  return '<svg viewBox="0 0 120 150">' +
+    /* 灵气光晕与两侧飘带（随人物属性变色） */
+    '<circle cx="60" cy="74" r="54" fill="'+ec+'" opacity=".10"/>' +
+    '<path d="M40 50 Q12 60 16 92 Q19 106 29 101 Q22 74 42 60 Z" fill="'+ec+'" opacity=".45"/>' +
+    '<path d="M80 50 Q108 60 104 92 Q101 106 91 101 Q98 74 78 60 Z" fill="'+ec+'" opacity=".45"/>' +
+    /* 及腰长发 */
+    '<path d="M45 18 Q60 6 75 18 L80 86 Q60 94 40 86 Z" fill="#26232e"/>' +
+    /* 白袍下摆：开衩长摆 + 属性色滚边 */
+    '<path d="M43 76 L77 76 L87 144 L69 144 L60 102 L51 144 L33 144 Z" fill="#edf0f3"/>' +
+    '<path d="M60 102 L60 142" stroke="#c3ccd4" stroke-width="2"/>' +
+    '<path d="M33 144 L87 144" stroke="'+ec+'" stroke-width="3"/>' +
+    /* 上身白袍 + 青色肩披 */
+    '<path d="M43 40 Q60 33 77 40 L80 78 L40 78 Z" fill="#f2f4f6"/>' +
+    '<path d="M43 40 L53 37 L47 66 L38 70 Z" fill="#33566e"/><path d="M77 40 L67 37 L73 66 L82 70 Z" fill="#33566e"/>' +
+    /* 交领 + 属性色领边 */
+    '<path d="M50 38 L60 58 L70 38 L64 36 L60 47 L56 36 Z" fill="#33566e"/>' +
+    '<path d="M50 38 L60 58 L70 38" stroke="'+ec+'" stroke-width="2.4" fill="none"/>' +
+    /* 左臂大袖垂落、白袖口 */
+    '<path d="M41 44 L16 76 L29 87 L48 58 Z" fill="#33566e"/>' +
+    '<path d="M16 76 L29 87 L35 78 L23 68 Z" fill="#f2f4f6"/>' +
+    '<circle cx="27" cy="85" r="4" fill="#e3bd93"/>' +
+    /* 右臂大袖 + 抬手持剑 */
+    '<path d="M77 44 L97 26 L105 38 L84 58 Z" fill="#33566e"/>' +
+    '<line x1="99" y1="35" x2="116" y2="4" stroke="'+ec+'" stroke-width="5" stroke-linecap="round"/>' +
+    '<line x1="99" y1="35" x2="116" y2="4" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>' +
+    '<line x1="93" y1="30" x2="105" y2="41" stroke="#d9a83f" stroke-width="4" stroke-linecap="round"/>' +
+    '<line x1="98" y1="37" x2="92" y2="46" stroke="#4a3a26" stroke-width="4" stroke-linecap="round"/>' +
+    '<circle cx="99" cy="35" r="4" fill="#e3bd93"/>' +
+    /* 属性色腰封、金扣与垂带 */
+    '<path d="M40 76 L80 76 L81 87 L39 87 Z" fill="'+ec+'"/>' +
+    '<circle cx="60" cy="81" r="3.6" fill="#d9a83f"/>' +
+    '<path d="M55 87 L53 110 L60 105 L63 87 Z" fill="'+ec+'" opacity=".85"/>' +
+    /* 脖颈与面容 */
+    '<rect x="55" y="29" width="10" height="11" fill="#cfa87e"/>' +
+    '<ellipse cx="60" cy="23" rx="10.5" ry="12" fill="#e3bd93"/>' +
+    '<circle cx="56" cy="24" r="1.3" fill="#2a2320"/><circle cx="64" cy="24" r="1.3" fill="#2a2320"/>' +
+    '<path d="M53 19 Q56 17.6 58.6 19 M61.4 19 Q64 17.6 67 19" stroke="#2a2320" stroke-width="1.1" fill="none"/>' +
+    /* 前发垂鬓、发髻、金冠与发簪 */
+    '<path d="M49 21 Q50 9 60 9 Q70 9 71 21 Q66 13 60 14 Q54 13 49 21 Z" fill="#26232e"/>' +
+    '<path d="M49 19 L46 46 Q50 48 52 41 L51 20 Z" fill="#26232e"/><path d="M71 19 L74 46 Q70 48 68 41 L69 20 Z" fill="#26232e"/>' +
+    '<circle cx="60" cy="7" r="5" fill="#26232e"/>' +
+    '<path d="M52 9 L60 1 L68 9 L66 12 L54 12 Z" fill="#d9a83f"/>' +
+    '<line x1="46" y1="6" x2="74" y2="3" stroke="#d9a83f" stroke-width="2" stroke-linecap="round"/>' +
+    '</svg>';
+}
+function monsterSVG(kind, boss){
+  var s = boss ? 1.25 : 1;
+  var g = "";
+  if (kind === "slime"){
+    g = '<path d="M20 108 Q14 62 60 58 Q106 62 100 108 Z" fill="#5f9e52"/><ellipse cx="44" cy="86" rx="6" ry="8" fill="#17301a"/><ellipse cx="76" cy="86" rx="6" ry="8" fill="#17301a"/><path d="M50 100 Q60 94 70 100" stroke="#17301a" stroke-width="3" fill="none"/>';
+  } else if (kind === "wolf"){
+    g = '<path d="M18 84 L40 66 L86 66 L104 80 L96 92 L84 88 L80 108 L68 108 L64 92 L40 92 L34 108 L22 108 L24 90 Z" fill="#5a5f6e"/>' +
+        '<path d="M86 66 L104 58 L100 74 L108 84 L92 84 Z" fill="#4a4f5c"/><path d="M90 56 L94 44 L100 56 Z M100 58 L108 48 L110 62 Z" fill="#4a4f5c"/>' +
+        '<circle cx="96" cy="72" r="3.4" fill="#e8c33c"/><path d="M16 82 L4 74 L16 70 Z" fill="#4a4f5c"/>';
+  } else if (kind === "skeleton"){
+    g = '<circle cx="60" cy="34" r="17" fill="#ddd6c2"/><rect x="51" y="46" width="18" height="9" fill="#ddd6c2"/>' +
+        '<circle cx="53" cy="33" r="4" fill="#20242c"/><circle cx="67" cy="33" r="4" fill="#20242c"/>' +
+        '<path d="M46 62 L74 62 L78 104 L42 104 Z" fill="#c9c2ac"/><path d="M46 70 L74 70 M45 82 L75 82 M44 94 L76 94" stroke="#8f8875" stroke-width="3"/>' +
+        '<path d="M46 66 L26 88 M74 66 L94 88" stroke="#c9c2ac" stroke-width="6"/>';
+  } else if (kind === "bat"){
+    g = '<path d="M60 62 L26 34 L34 58 L14 50 L30 76 L44 72 Q52 88 60 84 Q68 88 76 72 L90 76 L106 50 L86 58 L94 34 Z" fill="#4c4364"/>' +
+        '<circle cx="52" cy="66" r="3.4" fill="#e04a35"/><circle cx="68" cy="66" r="3.4" fill="#e04a35"/>' +
+        '<path d="M54 78 L58 84 L62 78 L66 84 L68 78" stroke="#ddd" stroke-width="2" fill="none"/>';
+  } else if (kind === "golem"){
+    g = '<path d="M32 30 L88 30 L98 66 L88 110 L32 110 L22 66 Z" fill="#6e6257"/>' +
+        '<path d="M32 30 L88 30 L92 48 L28 48 Z" fill="#7d7062"/><rect x="44" y="58" width="10" height="7" fill="#ffb03a"/><rect x="66" y="58" width="10" height="7" fill="#ffb03a"/>' +
+        '<path d="M40 84 L80 84" stroke="#4e463d" stroke-width="5"/><path d="M22 66 L8 96 M98 66 L112 96" stroke="#6e6257" stroke-width="11"/>';
+  } else { /* imp / demon */
+    g = '<path d="M38 44 Q60 22 82 44 L88 92 Q60 106 32 92 Z" fill="#7a3b4e"/>' +
+        '<path d="M40 40 L28 16 L50 30 Z M80 40 L92 16 L70 30 Z" fill="#5c2c3c"/>' +
+        '<circle cx="50" cy="58" r="4.4" fill="#ffd94e"/><circle cx="70" cy="58" r="4.4" fill="#ffd94e"/>' +
+        '<path d="M48 78 Q60 70 72 78 L68 88 Q60 82 52 88 Z" fill="#2c1420"/>' +
+        '<path d="M86 84 Q106 78 102 58" stroke="#5c2c3c" stroke-width="5" fill="none"/>';
+  }
+  var crown = boss ? '<path d="M40 8 L48 -8 L60 4 L72 -8 L80 8 Z" fill="#e8bc55" transform="translate(0,10)"/>' : "";
+  return '<svg viewBox="0 0 120 118" style="transform:scale('+s+')">' + crown + g + "</svg>";
+}
+</script>
+
+<script>
+"use strict";
+/* ============ 战斗状态 ============ */
+var B = {
+  foe: null, killsInStage: 0, needKills: 5, isBoss: false,
+  paused: true, gate: null, skillCd: 0, foeStatus: null, timers: []
+};
+function foeStats(stage, boss){
+  var hp = 26 * Math.pow(1.27, stage - 1) + stage * 12;
+  var atk = 4.5 + (stage - 1) * 2.1;
+  if (boss){ hp = hp * 4.2 + 20; atk *= 1.4; }
+  return { hp: Math.round(hp), atk: Math.round(atk * 10) / 10 };
+}
+function spawnFoe(){
+  var sd = stageData(S.stage);
+  var boss = B.killsInStage >= B.needKills;
+  B.isBoss = boss;
+  var st = foeStats(S.stage, boss);
+  var name = boss ? sd.boss : pick(sd.mons);
+  B.foe = { name: name, hp: st.hp, maxHp: st.hp, atk: st.atk, boss: boss, kind: boss ? sd.mk : pick(MONSTER_KINDS) };
+  B.foeStatus = null;
+  renderFoe();
+  logLine(boss ? "⚠ Boss 出现：" + name + "！" : "遭遇 " + name + "（" + (B.killsInStage + 1) + " / " + (B.needKills + 1) + "）", boss ? "bad" : "");
+  if (boss && !B.paused) { /* boss 战直接继续 */ }
+}
+function foeAlive(){ return B.foe && B.foe.hp > 0; }
+
+/* ============ 渲染 ============ */
+function logLine(txt, cls){
+  var el = $("log");
+  var d = document.createElement("div");
+  if (cls) d.className = cls;
+  d.textContent = txt;
+  el.prepend(d);
+  while (el.children.length > 40) el.removeChild(el.lastChild);
+}
+var toastTimer = null;
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2400);
+}
+function renderTop(){
+  $("tb-level").textContent = "Lv." + S.lv;
+  var eb = $("tb-element");
+  eb.textContent = ELEMENTS[S.element].name + "属性";
+  eb.className = "el-badge " + ELEMENTS[S.element].cls;
+  $("tb-gold").textContent = fmt(S.gold);
+  $("tb-stones").textContent = fmt(S.stones);
+  $("tb-swap").textContent = fmt(S.swap);
+  $("tb-potion").textContent = S.potions;
+  $("tb-power").textContent = fmt(powerScore());
+  $("hp-txt").textContent = Math.max(0, Math.ceil(S.hp)) + " / " + maxHp();
+  $("hp-bar").style.width = clamp(S.hp / maxHp() * 100, 0, 100) + "%";
+  $("hero-hpbar").style.width = clamp(S.hp / maxHp() * 100, 0, 100) + "%";
+  var lowHp = S.hp / maxHp() < 0.3;
+  $("hp-bar").parentNode.classList.toggle("low", lowHp);
+  $("hero-hpbar").parentNode.classList.toggle("low", lowHp);
+  $("hero-hptxt").textContent = "HP " + Math.max(0, Math.ceil(S.hp)) + " / " + maxHp();
+  var need = S.lv >= 100 ? 1 : expNeed();
+  $("exp-txt").textContent = S.lv >= 100 ? "已满级" : fmt(S.exp) + " / " + fmt(need);
+  $("exp-bar").style.width = (S.lv >= 100 ? 100 : clamp(S.exp / need * 100, 0, 100)) + "%";
+  $("st-atk").textContent = fmt(totalAtk()) + (resonance() ? "（共鸣）" : "");
+  $("st-crit").textContent = Math.round(critRate() * 100) + "%";
+  $("st-clear").textContent = S.cleared + " 关";
+  $("st-kills").textContent = fmt(S.kills);
+  $("mat-stones").textContent = fmt(S.stones);
+  $("mat-swap").textContent = fmt(S.swap);
+  var r = $("resonance");
+  if (resonance()){
+    r.className = "resonance";
+    r.innerHTML = "✦ <b>属性共鸣中</b>：人物「" + ELEMENTS[S.element].name + "」与武器属性一致，总伤害 +25%，武器技能效果 +50%。";
+  } else {
+    r.className = "resonance off";
+    r.textContent = "未触发共鸣：当前武器属性为「" + ELEMENTS[S.weapon.el].name + "」，人物属性为「" + ELEMENTS[S.element].name + "」。换上同属性武器可获得 +25% 伤害与技能强化。";
+  }
+  $("reroll-info").textContent = S.lv < 10 ? "10 级前免费，可随意随机切换（当前 " + S.lv + " 级）" : "已锁定：需 3 颗换灵石（现有 " + S.swap + "）";
+  renderWeapon(); renderStages(); renderSkillBtn(); renderWeaponBag();
+}
+function renderStages(){
+  var strip = $("stage-strip"); strip.innerHTML = "";
+  var total = Math.max(S.maxStage, STAGES.length > S.maxStage ? S.maxStage : S.maxStage);
+  var show = Math.max(S.maxStage, Math.min(STAGES.length, S.maxStage));
+  var count = S.cleared >= STAGES.length ? S.maxStage + 4 : show;
+  count = Math.max(count, S.stage);
+  for (var n = 1; n <= count; n++){
+    (function(n){
+      var sd = stageData(n);
+      var b = document.createElement("button");
+      b.className = "stage-btn" + (n === S.stage ? " cur" : "") + (n < S.maxStage || (n <= STAGES.length && S.cleared >= n) ? " done" : "") + (n > S.maxStage ? " locked" : "");
+      b.innerHTML = '<span class="sn">第 ' + n + ' 关</span>' + sd.name + '<br /><span class="bossmark">Boss：' + sd.boss + "</span>";
+      b.disabled = n > S.maxStage;
+      b.onclick = function(){ selectStage(n); };
+      strip.appendChild(b);
+    })(n);
+  }
+  var cur = strip.querySelector(".cur");
+  if (cur) cur.scrollIntoView({ block:"nearest", inline:"nearest" });
+}
+function affixBoxHTML(w){
+  var afs = weaponAffixes(w);
+  if (!afs.length) return "";
+  var rows = afs.map(function(a){ return "<div>✦ <b>" + escHtml(a.name) + "</b>：" + escHtml(a.desc) + "</div>"; }).join("");
+  return '<div class="skill-box" style="border-left-color:#d63c2f; background:color-mix(in srgb, #d63c2f 7%, var(--panel2))"><span class="sk-name">' + (w.isUltimate ? "👑 至强专属附加效果" : "✦ 超级极品附加效果") + "</span>" + rows + "</div>";
+}
+function weaponTagsHTML(w){
+  var t = "";
+  if (w.isUltimate) t += '<span class="ult-tag">至强武器</span>';
+  if (isSuperPremium(w)) t += '<span class="super-tag">超级极品</span>';
+  else if (isPremium(w)) t += '<span class="premium-tag">极品</span>';
+  return t;
+}
+function renderWeapon(){
+  var w = S.weapon;
+  $("weapon-view").innerHTML = weaponSVG(w, 132);
+  $("w-name").innerHTML = '<span style="color:' + RARITIES[w.rarity].color + '">' + escHtml(w.name) + "</span>" + (w.enh > 0 ? ' <span style="color:var(--gold)">+' + w.enh + "</span>" : "") + weaponTagsHTML(w);
+  $("w-meta").innerHTML =
+    '<span class="tag" style="color:' + RARITIES[w.rarity].color + '; font-weight:800">' + RARITIES[w.rarity].name + "</span>" +
+    '<span class="tag">' + escHtml(w.typeName) + "</span>" +
+    '<span class="tag" style="font-weight:800">Lv.' + weaponLv(w) + "</span>" +
+    '<span class="tag el ' + ELEMENTS[w.el].cls + '">' + ELEMENTS[w.el].name + "属性</span>" +
+    (w.el !== "none" && w.el === S.element ? '<span class="tag" style="border-color:var(--gold); color:var(--gold); font-weight:800">共鸣</span>' : "");
+  if ($("w-lv")) $("w-lv").textContent = "Lv." + weaponLv(w) + "（等级越高基础越强）";
+  $("w-atk").textContent = fmt(w.baseAtk);
+  $("w-enh").textContent = "+" + w.enh + "（+" + Math.round(w.enh * 8) + "%）";
+  $("w-gem").textContent = "+" + fmt(weaponGemAtk(w)) + (weaponGemCrit(w) ? " · 暴击+" + weaponGemCrit(w) + "%" : "");
+  $("w-total").textContent = fmt(weaponAtk(w));
+  var sk = $("w-skill");
+  var skHTML = "";
+  if (w.skill){
+    skHTML = '<div class="skill-box"><span class="sk-name">✦ 武器技能：' + escHtml(w.skill.name) + "</span>（冷却 " + w.skill.cd + " 秒）<br />" + escHtml(w.skill.desc) + (resonance() && w.skill.el === S.element ? '<br /><span style="color:var(--gold); font-weight:700">共鸣强化：效果 +50%</span>' : "") + "</div>";
+  } else {
+    skHTML = '<div class="skill-box" style="border-left-color:var(--line); color:var(--ink2)">无武器技能——史诗及以上品质的武器会随机自带一个技能。</div>';
+  }
+  sk.innerHTML = skHTML + affixBoxHTML(w);
+  var cost = enhCost();
+  $("enh-info").textContent = w.enh >= 15 ? "已强化至上限 +15" : "消耗 " + fmt(cost.gold) + " 金币 + " + cost.stones + " 强化石 · 成功率 " + cost.rate + "%（失败不掉级）";
+  $("btn-enhance").disabled = w.enh >= 15;
+  renderSockets(); renderGemBag();
+}
+function renderSockets(){
+  var box = $("sockets"); box.innerHTML = "";
+  var w = S.weapon, slots = RARITIES[w.rarity].sockets;
+  if (slots === 0){ box.innerHTML = '<span class="empty-note">凡品武器没有宝石孔——换更高品质的武器来镶嵌宝石。</span>'; return; }
+  for (var i = 0; i < slots; i++){
+    (function(i){
+      var d = document.createElement("div");
+      d.className = "socket" + (w.gems[i] ? " filled" : "");
+      if (w.gems[i]){
+        var g = w.gems[i];
+        d.innerHTML = gemSVG(g.el, g.tier, 34) + '<span class="sl">' + g.tier + "阶</span>";
+        d.title = g.name + "：攻击+" + g.atk + (g.crit ? " 暴击+" + g.crit + "%" : "");
+        var btn = document.createElement("button");
+        btn.textContent = "×"; btn.title = "卸下宝石";
+        btn.onclick = function(){ S.gemBag.push(S.weapon.gems[i]); S.weapon.gems[i] = null; logLine("卸下宝石：" + g.name); renderTop(); };
+        d.appendChild(btn);
+      } else {
+        d.innerHTML = '<span style="color:var(--ink2); font-size:.7rem">空孔</span><span class="sl">待镶嵌</span>';
+      }
+      box.appendChild(d);
+    })(i);
+  }
+}
+function renderGemBag(){
+  var box = $("gem-list"); box.innerHTML = "";
+  if (!S.gemBag.length){ box.innerHTML = '<div class="empty-note">背包里还没有宝石。打怪、打 Boss 和等级奖励都会掉宝石。</div>'; return; }
+  S.gemBag.slice().sort(function(a,b){ return b.tier - a.tier; }).forEach(function(g){
+    var row = document.createElement("div"); row.className = "gem-item";
+    row.innerHTML = gemSVG(g.el, g.tier, 30) + '<div class="gi"><b>' + escHtml(g.name) + '</b>（' + ELEMENTS[g.el].name + '）<br />攻击 +' + g.atk + (g.crit ? " · 暴击 +" + g.crit + "%" : "") + "</div>";
+    var btn = document.createElement("button");
+    var slots = RARITIES[S.weapon.rarity].sockets;
+    var free = -1;
+    for (var i = 0; i < slots; i++){ if (!S.weapon.gems[i]){ free = i; break; } }
+    btn.textContent = free >= 0 ? "镶嵌" : "无空孔";
+    btn.disabled = free < 0;
+    btn.onclick = function(){
+      var idx = S.gemBag.indexOf(g); if (idx < 0) return;
+      S.gemBag.splice(idx, 1); S.weapon.gems[free] = g;
+      logLine("镶嵌宝石：" + g.name + "（攻击 +" + g.atk + "）", "good");
+      renderTop();
+    };
+    row.appendChild(btn);
+    box.appendChild(row);
+  });
+}
+function renderWeaponBag(){
+  var box = $("weapon-bag-list"); if (!box) return;
+  var info = $("bag-info");
+  if (info) info.textContent = "包裹里有 " + S.weaponBag.length + " 把武器 · 每把可单独「换上」或「分解」（分解价与熔炼价相同，均换金币）";
+  var allBtn = $("btn-smelt-all"); if (allBtn) allBtn.disabled = !S.weaponBag.length;
+  box.innerHTML = "";
+  if (!S.weaponBag.length){ box.innerHTML = '<div class="empty-note">包裹是空的。打怪掉落里比当前装备更好的武器会自动留到这里；不如当前装备的已在掉落时直接熔炼。</div>'; return; }
+  S.weaponBag.slice().sort(function(a, b){ return weaponAtk(b) - weaponAtk(a); }).forEach(function(w){
+    var row = document.createElement("div"); row.className = "gem-item";
+    var dAtk = weaponAtk(w) - weaponAtk(S.weapon);
+    var afs = weaponAffixes(w).map(function(a){ return '<br /><span style="color:#d63c2f; font-weight:700">✦ 附加·' + escHtml(a.name) + "：" + escHtml(a.desc) + "</span>"; }).join("");
+    row.innerHTML = '<div style="flex:0 0 auto; width:42px; text-align:center">' + weaponSVG(w, 46) + '</div><div class="gi"><b style="color:' + RARITIES[w.rarity].color + '">' + escHtml(w.name) + "</b>" + weaponTagsHTML(w) + "<br />" +
+      RARITIES[w.rarity].name + " · " + escHtml(w.typeName) + " · Lv." + weaponLv(w) + " · " + ELEMENTS[w.el].name + "属性 · 攻击 <b>" + fmt(weaponAtk(w)) + '</b> <span class="' + (dAtk >= 0 ? "diff-up" : "diff-dn") + '">（' + (dAtk >= 0 ? "+" : "") + dAtk + "）</span>" +
+      (w.skill ? "<br />技能：" + escHtml(w.skill.name) : "") + afs + "</div>";
+    var eq = document.createElement("button");
+    eq.className = "primary"; eq.textContent = "换上";
+    eq.onclick = function(){
+      var idx = S.weaponBag.indexOf(w); if (idx < 0) return;
+      S.weaponBag.splice(idx, 1);
+      var old = S.weapon; salvageGems(old); S.weaponBag.push(old);
+      S.weapon = w; B.skillCd = 0;
+      logLine("从包裹换上武器：" + w.name + "（旧武器已放回包裹）", "good");
+      toast("已换上：" + w.name);
+      renderTop();
+    };
+    var sm = document.createElement("button");
+    sm.textContent = "分解";
+    sm.onclick = function(){
+      var idx = S.weaponBag.indexOf(w); if (idx < 0) return;
+      S.weaponBag.splice(idx, 1);
+      doSmelt(w, "gold");
+      renderTop();
+    };
+    row.appendChild(eq); row.appendChild(sm);
+    box.appendChild(row);
+  });
+}
+function renderFoe(){
+  if (!B.foe) return;
+  $("foe-fig-in").innerHTML = monsterSVG(B.foe.kind, B.foe.boss);
+  $("foe-fig").className = "fighter foe" + (B.foe.boss ? " boss" : "") + (B.foeStatus ? " st-" + B.foeStatus.kind : "");
+  $("foe-name").textContent = B.foe.name;
+  $("foe-tag").textContent = B.foe.boss ? "★ BOSS ★" : "";
+  $("foe-hpbar").style.width = clamp(B.foe.hp / B.foe.maxHp * 100, 0, 100) + "%";
+  $("foe-hptxt").textContent = "HP " + Math.max(0, Math.ceil(B.foe.hp)) + " / " + B.foe.maxHp;
+  var sd = stageData(S.stage);
+  $("arena-stage").innerHTML = "第 " + S.stage + " 关 · " + sd.name + "<small>Boss：" + sd.boss + " · 怪物随关卡变强，掉落也更好</small>";
+  $("arena").className = "arena ch-" + sd.ch;
+  var pips = $("pips"); pips.innerHTML = "";
+  for (var i = 0; i < B.needKills; i++){
+    var p = document.createElement("span");
+    p.className = "pip" + (i < B.killsInStage ? " on" : "");
+    pips.appendChild(p);
+  }
+  var bp = document.createElement("span");
+  bp.className = "pip bosspip" + (B.isBoss ? " on" : "");
+  pips.appendChild(bp);
+  $("pip-label").textContent = B.isBoss ? "Boss 战" : "已击败 " + B.killsInStage + " / " + B.needKills;
+  $("statusline").textContent = B.foeStatus ? ("敌人状态：" + B.foeStatus.label + "（剩 " + Math.ceil(B.foeStatus.t) + " 秒）") : "";
+}
+function renderSkillBtn(){
+  var btn = $("btn-skill"), w = S.weapon;
+  if (!w.skill){ btn.disabled = true; btn.innerHTML = "无武器技能"; return; }
+  if (B.skillCd > 0){ btn.disabled = true; btn.innerHTML = escHtml(w.skill.name) + '<span class="cd">' + Math.ceil(B.skillCd) + "</span>"; }
+  else { btn.disabled = B.paused || !foeAlive(); btn.textContent = "✦ " + w.skill.name; }
+}
+function floater(txt, color, side, cls){
+  var a = $("arena");
+  var f = document.createElement("div");
+  f.className = "floater" + (cls ? " " + cls : ""); f.textContent = txt; f.style.color = color;
+  f.style.top = (70 + Math.random() * 40) + "px";
+  f.style.left = side === "hero" ? (10 + Math.random() * 12) + "%" : (62 + Math.random() * 14) + "%";
+  a.appendChild(f);
+  setTimeout(function(){ f.remove(); }, 980);
+}
+function shake(el, cls){
+  el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+  setTimeout(function(){ el.classList.remove(cls); }, 180);
+}
+
+/* ============ 攻击动作与技能特效 ============ */
+var SKILL_FX_COLORS = { flame:"#ff7a2a", frost:"#7cc7ff", holy:"#ffd94e", venom:"#8be08b", drain:"#ff6a7a", crush:"#ffb03a", combo:"#ffe9a8" };
+function fxCenter(el){
+  var a = $("arena").getBoundingClientRect(), r = el.getBoundingClientRect();
+  return { x: r.left - a.left + r.width / 2, y: r.top - a.top + r.height * 0.42 };
+}
+function fxAdd(node, ms){
+  $("fx-layer").appendChild(node);
+  setTimeout(function(){ node.remove(); }, ms);
+}
+function attackAnim(el, ranged){
+  var cls = ranged ? "cast-atk" : "melee-atk";
+  el.classList.remove("melee-atk", "cast-atk"); void el.offsetWidth; el.classList.add(cls);
+  setTimeout(function(){ el.classList.remove(cls); }, 430);
+}
+function hurtAnim(el){
+  el.classList.remove("knock", "hurt-flash"); void el.offsetWidth;
+  el.classList.add("knock", "hurt-flash");
+  setTimeout(function(){ el.classList.remove("knock", "hurt-flash"); }, 360);
+}
+function arenaShake(big){
+  var a = $("arena"), cls = big ? "shake-big" : "shake";
+  a.classList.remove("shake", "shake-big"); void a.offsetWidth; a.classList.add(cls);
+  setTimeout(function(){ a.classList.remove(cls); }, big ? 470 : 340);
+}
+function spawnSlash(color, el, big){
+  var c = fxCenter(el);
+  var s = document.createElement("div");
+  s.className = "fx-slash" + (big ? " big" : "");
+  s.style.left = c.x + "px"; s.style.top = c.y + "px";
+  s.style.setProperty("--rot", Math.round(Math.random() * 70 - 55) + "deg");
+  s.innerHTML = '<svg viewBox="0 0 120 120" width="100%" height="100%"><path d="M14 96 Q60 30 110 18 Q62 52 30 108 Z" fill="' + color + '" opacity=".9"/><path d="M22 92 Q60 40 100 26" stroke="#fff" stroke-width="4" fill="none" opacity=".85"/></svg>';
+  fxAdd(s, 320);
+}
+function spawnBurst(color, el, n, power){
+  var c = fxCenter(el);
+  for (var i = 0; i < n; i++){
+    var p = document.createElement("div");
+    p.className = "fx-particle";
+    p.style.left = c.x + "px"; p.style.top = c.y + "px";
+    p.style.background = color;
+    p.style.boxShadow = "0 0 7px " + color;
+    var ang = Math.random() * Math.PI * 2, dist = (26 + Math.random() * 44) * (power || 1);
+    p.style.setProperty("--dx", Math.round(Math.cos(ang) * dist) + "px");
+    p.style.setProperty("--dy", Math.round(Math.sin(ang) * dist - 12) + "px");
+    fxAdd(p, 580);
+  }
+  var ring = document.createElement("div");
+  ring.className = "fx-ring";
+  ring.style.left = c.x + "px"; ring.style.top = c.y + "px"; ring.style.borderColor = color;
+  fxAdd(ring, 520);
+}
+function spawnProjectile(color, fromEl, toEl, orb, delay){
+  setTimeout(function(){
+    var f = fxCenter(fromEl), t = fxCenter(toEl);
+    var p = document.createElement("div");
+    p.className = orb ? "fx-orb" : "fx-proj";
+    p.style.left = f.x + "px"; p.style.top = f.y + "px";
+    p.style.background = color; p.style.boxShadow = "0 0 12px " + color + ", 0 0 4px #fff";
+    p.style.setProperty("--tx", Math.round(t.x - f.x) + "px");
+    p.style.setProperty("--ty", Math.round(t.y - f.y) + "px");
+    fxAdd(p, orb ? 580 : 330);
+  }, delay || 0);
+}
+function skillFX(key){
+  var foe = $("foe-fig"), hero = $("hero-fig");
+  var c = fxCenter(foe), col = SKILL_FX_COLORS[key] || "#ffe9a8";
+  if (key === "flame"){
+    spawnBurst("#ff7a2a", foe, 14, 1.5); spawnBurst("#ffc46b", foe, 8, 1.1); arenaShake(false);
+  } else if (key === "frost"){
+    for (var i = 0; i < 6; i++){
+      var sh = document.createElement("div");
+      sh.className = "fx-shard";
+      sh.style.left = (c.x - 44 + Math.random() * 88) + "px";
+      sh.style.top = (c.y - 26 + Math.random() * 40) + "px";
+      sh.style.setProperty("--rot", Math.round(Math.random() * 50 - 25) + "deg");
+      fxAdd(sh, 580);
+    }
+    spawnBurst("#7cc7ff", foe, 7, 0.9);
+  } else if (key === "holy"){
+    var beam = document.createElement("div");
+    beam.className = "fx-beam"; beam.style.left = c.x + "px";
+    fxAdd(beam, 580);
+    spawnBurst("#ffd94e", foe, 10, 1.2);
+    var hc = fxCenter(hero), hring = document.createElement("div");
+    hring.className = "fx-ring"; hring.style.left = hc.x + "px"; hring.style.top = hc.y + "px"; hring.style.borderColor = "#8be08b";
+    fxAdd(hring, 520);
+  } else if (key === "venom"){
+    for (var j = 0; j < 7; j++){
+      var b = document.createElement("div");
+      b.className = "fx-bubble";
+      var sz = 10 + Math.random() * 16;
+      b.style.width = sz + "px"; b.style.height = sz + "px";
+      b.style.left = (c.x - 40 + Math.random() * 80) + "px";
+      b.style.top = (c.y + 6 + Math.random() * 26) + "px";
+      b.style.borderColor = "#8be08b"; b.style.background = "rgba(124,196,94,.25)";
+      fxAdd(b, 880);
+    }
+    spawnBurst("#7cc45e", foe, 6, 0.9);
+  } else if (key === "drain"){
+    for (var k = 0; k < 3; k++) spawnProjectile("#ff6a7a", foe, hero, true, k * 130);
+    spawnBurst("#ff6a7a", foe, 8, 1);
+  } else if (key === "crush"){
+    var gr = document.createElement("div");
+    gr.className = "fx-groundring";
+    gr.style.left = c.x + "px"; gr.style.top = (c.y + 74) + "px"; gr.style.borderColor = "#ffb03a";
+    fxAdd(gr, 580);
+    spawnBurst("#ffb03a", foe, 12, 1.4); arenaShake(true);
+  } else if (key === "combo"){
+    spawnBurst("#ffe9a8", foe, 6, 0.9);
+  }
+}
+
+/* ============ 剧情弹窗 ============ */
+var dlgQueue = [], dlgCb = null;
+function showDialogue(lines, cb){
+  if (!lines || !lines.length){ if (cb) cb(); return; }
+  dlgQueue = lines.slice(); dlgCb = cb || null;
+  B.paused = true;
+  $("dlg-overlay").classList.add("open");
+  dlgStep();
+}
+function dlgStep(){
+  var cur = dlgQueue[0];
+  if (!cur){ $("dlg-overlay").classList.remove("open"); B.paused = false; var cb = dlgCb; dlgCb = null; if (cb) cb(); return; }
+  var total = dlgStep._total || dlgQueue.length;
+  $("dlg-speaker").textContent = cur[0];
+  $("dlg-speaker").style.color = cur[0] === "阿烬" ? "var(--gold)" : (cur[0] === "沈砚" ? "var(--ice)" : "var(--ink)");
+  $("dlg-text").textContent = cur[1];
+  $("dlg-dots").textContent = "剧情 · 第 " + (total - dlgQueue.length + 1) + " / " + total + " 段";
+  $("dlg-next").textContent = dlgQueue.length === 1 ? "开始战斗 ▸" : "继续 ▸";
+}
+$("dlg-next").onclick = function(){ dlgQueue.shift(); if (!dlgQueue.length) dlgStep._total = 0; dlgStep(); };
+$("dlg-skip").onclick = function(){ dlgQueue = []; dlgStep._total = 0; dlgStep(); };
+function playDialogue(lines, cb){
+  if (S.idle){ if (cb) cb(); return; }
+  dlgStep._total = lines ? lines.length : 0;
+  showDialogue(lines, cb);
+}
+
+/* ============ 掉落弹窗 ============ */
+var pendingLoot = null;
+var pendingAfterBoss = null;
+function weaponCardHTML(w, other){
+  var dAtk = other ? weaponAtk(w) - weaponAtk(other) : 0;
+  var dLv = other ? weaponLv(w) - weaponLv(other) : 0;
+  var diff = other ? ' <span class="' + (dAtk >= 0 ? "diff-up" : "diff-dn") + '">（' + (dAtk >= 0 ? "+" : "") + dAtk + "）</span>" : "";
+  var lvDiff = other ? ' <span class="' + (dLv >= 0 ? "diff-up" : "diff-dn") + '">（' + (dLv >= 0 ? "+" : "") + dLv + "）</span>" : "";
+  var afs = weaponAffixes(w).map(function(a){ return '<div style="color:#d63c2f; font-weight:700">✦ 附加·' + escHtml(a.name) + "：" + escHtml(a.desc) + "</div>"; }).join("");
+  return '<div class="wv">' + weaponSVG(w, 92) + "</div>" +
+    '<div style="font-weight:800; color:' + RARITIES[w.rarity].color + '">' + escHtml(w.name) + (w.enh ? " +" + w.enh : "") + weaponTagsHTML(w) + "</div>" +
+    "<div>" + RARITIES[w.rarity].name + " · " + escHtml(w.typeName) + " · " + ELEMENTS[w.el].name + "属性" + (w.el !== "none" && w.el === S.element ? ' · <span style="color:var(--gold); font-weight:700">与你共鸣</span>' : "") + "</div>" +
+    "<div>武器等级 <b>Lv." + weaponLv(w) + "</b>" + lvDiff + "</div>" +
+    "<div>攻击 <b>" + fmt(weaponAtk(w)) + "</b>" + diff + "</div>" +
+    "<div>宝石孔 " + RARITIES[w.rarity].sockets + " 个" + (w.gems.filter(Boolean).length ? "（已镶 " + w.gems.filter(Boolean).length + "）" : "") + "</div>" +
+    (w.skill ? '<div style="color:var(--gold); font-weight:700">技能：' + escHtml(w.skill.name) + "</div>" : "<div style='color:var(--ink2)'>无技能</div>") + afs;
+}
+function flashSuper(w){
+  var f = $("super-flash"); if (!f) return;
+  var afs = weaponAffixes(w).map(function(a){ return a.name; }).join(" · ");
+  $("super-flash-sub").textContent = w.name + "（Lv." + weaponLv(w) + "）" + (afs ? " — 附加效果：" + afs : "");
+  f.classList.remove("show"); void f.offsetWidth; f.classList.add("show");
+  setTimeout(function(){ f.classList.remove("show"); }, 1650);
+}
+function showLoot(w, fromBoss){
+  pendingLoot = w;
+  B.paused = true;
+  markDiscovered(w);
+  var info = recommendInfo(w);
+  var modal = $("loot-modal"), reco = $("loot-reco");
+  modal.classList.remove("premium-modal", "super-modal");
+  $("loot-new").className = "vs-card";
+  reco.className = "reco-banner"; reco.innerHTML = "";
+  if (info.super){
+    modal.classList.add("super-modal");
+    $("loot-new").classList.add("super-card");
+    $("loot-title").innerHTML = "👑 超级极品掉落！！" + (w.isUltimate ? "（至强武器）" : "");
+    $("loot-from").textContent = fromBoss ? "Boss 爆出了超级极品——数值远超同级，还带专属附加效果，错过血亏！" : "天降超级极品——数值远超同级，还带专属附加效果！";
+    reco.classList.add("show", "super");
+    reco.innerHTML = "<b>👑 超级极品 · 强烈推荐立刻换上！</b><br />" + info.reasons.map(escHtml).join("；") + "<br />附加效果换上后立即在战斗中生效（吸血 / 追击 / 爆裂 / 减伤等）。";
+    flashSuper(w);
+    logLine("👑 超级极品掉落：「" + w.name + "」Lv." + weaponLv(w) + "！" + weaponAffixes(w).map(function(a){ return "附加「" + a.name + "」"; }).join("、"), "loot");
+    toast("👑 超级极品：" + w.name);
+  } else if (info.premium){
+    modal.classList.add("premium-modal");
+    $("loot-new").classList.add("premium-card");
+    $("loot-title").textContent = fromBoss ? "★ 极品武器掉落！" : "★ 极品掉落！";
+    $("loot-from").textContent = fromBoss ? "Boss 掉落极品武器——仔细对比，装备栏只有一格。" : "打怪掉落极品——和当前武器对比后再决定。";
+    reco.classList.add("show", "premium");
+    reco.innerHTML = "<b>★ 极品装备 · 推荐换上！</b><br />" + info.reasons.map(escHtml).join("；");
+    logLine("★ 极品掉落：「" + w.name + "」Lv." + weaponLv(w) + "，推荐换上！", "loot");
+    toast("★ 极品掉落：" + w.name);
+  } else if (info.recommended){
+    $("loot-title").textContent = fromBoss ? "Boss 掉落武器！" : "武器掉落！";
+    $("loot-from").textContent = fromBoss ? "Boss 必掉武器——仔细对比，装备栏只有一格。" : "打怪掉落——和当前武器对比后再决定。";
+    reco.classList.add("show", "good");
+    reco.innerHTML = "<b>✓ 推荐换上</b>：" + info.reasons.map(escHtml).join("；");
+  } else {
+    $("loot-title").textContent = fromBoss ? "Boss 掉落武器！" : "武器掉落！";
+    $("loot-from").textContent = fromBoss ? "Boss 必掉武器——仔细对比，装备栏只有一格。" : "打怪掉落——和当前武器对比后再决定。";
+  }
+  $("loot-equip-gold").firstChild.textContent = info.super ? "👑 立刻换上（超级极品）" : (info.premium ? "★ 换上极品武器" : "换上新武器");
+  $("loot-equip-stone").firstChild.textContent = info.super ? "👑 立刻换上（超级极品）" : (info.premium ? "★ 换上极品武器" : "换上新武器");
+  $("loot-cur").innerHTML = '<div style="font-size:.74rem; color:var(--ink2); margin-bottom:4px">当前装备</div>' + weaponCardHTML(S.weapon, null);
+  $("loot-new").innerHTML = '<div style="font-size:.74rem; color:var(--ink2); margin-bottom:4px">' + (info.super ? "👑 超级极品" : (info.premium ? "★ 极品新掉落" : "新掉落")) + "</div>" + weaponCardHTML(w, S.weapon);
+  $("loot-overlay").classList.add("open");
+}
+function closeLoot(){ pendingLoot = null; $("loot-overlay").classList.remove("open"); var m = $("loot-modal"); if (m) m.classList.remove("premium-modal", "super-modal"); B.paused = false; }
+function doSmelt(w, kind){
+  if (kind === "gold"){ var g = smeltGold(w); S.gold += g; logLine("熔炼「" + w.name + "」→ 金币 +" + g, "loot"); toast("熔炼获得金币 +" + g); }
+  else { var s = smeltStones(w); S.stones += s; logLine("熔炼「" + w.name + "」→ 强化石 +" + s, "loot"); toast("熔炼获得强化石 +" + s); }
+}
+function salvageGems(w){
+  var back = w.gems.filter(Boolean);
+  back.forEach(function(g){ S.gemBag.push(g); });
+  if (back.length) logLine("旧武器上的 " + back.length + " 颗宝石已自动卸下，放回背包。", "loot");
+  w.gems = [];
+}
+$("loot-equip-gold").onclick = function(){ var old = S.weapon; salvageGems(old); S.weapon = pendingLoot; B.skillCd = 0; doSmelt(old, "gold"); logLine("换上新武器：" + S.weapon.name, "good"); closeLoot(); renderTop(); afterLoot(); };
+$("loot-equip-stone").onclick = function(){ var old = S.weapon; salvageGems(old); S.weapon = pendingLoot; B.skillCd = 0; doSmelt(old, "stone"); logLine("换上新武器：" + S.weapon.name, "good"); closeLoot(); renderTop(); afterLoot(); };
+$("loot-smelt-gold").onclick = function(){ doSmelt(pendingLoot, "gold"); closeLoot(); renderTop(); afterLoot(); };
+$("loot-smelt-stone").onclick = function(){ doSmelt(pendingLoot, "stone"); closeLoot(); renderTop(); afterLoot(); };
+/* 掉落自动处理：直接比攻击——掉落攻击高于当前装备就留存包裹，否则直接熔炼成金币。
+   推荐 / 极品 / 超级极品判定只用于提示与全屏闪光展示，不决定武器去留。 */
+function resolveDrop(w, fromBoss){
+  markDiscovered(w);
+  var info = recommendInfo(w);
+  if (info.super) flashSuper(w);
+  var newAtk = weaponAtk(w);
+  var curAtk = weaponAtk(S.weapon);
+  if (newAtk > curAtk){
+    S.weaponBag.push(w);
+    var kind = info.super ? "👑 超级极品" : (info.premium ? "★ 极品" : "武器");
+    logLine(kind + "掉落：「" + w.name + "」Lv." + weaponLv(w) + "（攻击 " + fmt(newAtk) + "，高于当前装备 " + fmt(curAtk) + "）已留存到包裹，去背包页点「换上」即可装备。", "loot");
+    toast("好装备进包裹：" + w.name);
+  } else {
+    var g = smeltGold(w);
+    S.gold += g;
+    logLine("掉落「" + w.name + "」Lv." + weaponLv(w) + "（攻击 " + fmt(newAtk) + "，不高于当前装备 " + fmt(curAtk) + "）已直接熔炼 → 金币 +" + g, "loot");
+  }
+  renderTop();
+}
+function afterLoot(){
+  if (pendingAfterBoss){ var f = pendingAfterBoss; pendingAfterBoss = null; f(); return; }
+  nextEncounter();
+}
+
+/* ============ 通用弹窗 ============ */
+function showMsg(title, html){
+  if (S.idle){ logLine(title + "（挂机中，弹窗已略过，奖励已自动到账）", "good"); return; }
+  $("msg-title").textContent = title;
+  $("msg-text").innerHTML = html;
+  $("msg-overlay").classList.add("open");
+  B.paused = true;
+}
+$("msg-ok").onclick = function(){ $("msg-overlay").classList.remove("open"); B.paused = false; };
+
+/* ============ 战斗 ============ */
+function applyAffixHeal(dmg){
+  var ls = affixSum(S.weapon, "ls");
+  if (ls <= 0 || dmg <= 0 || S.hp >= maxHp()) return;
+  var heal = Math.max(1, Math.round(dmg * ls));
+  S.hp = Math.min(maxHp(), S.hp + heal);
+  floater("+" + heal, "#8be08b", "hero", "heal");
+}
+function playerHit(mult, label, fxKey){
+  if (!foeAlive() || B.paused || B.gate) return;
+  var isBasic = (mult === 1 && !fxKey && !label);
+  var effMult = mult;
+  if (B.foe && B.foe.boss) effMult *= (1 + affixSum(S.weapon, "boss"));
+  var crit = Math.random() < critRate();
+  var dmg = totalAtk() * effMult * rnd(0.9, 1.1) * (crit ? critMult() : 1);
+  dmg = Math.round(dmg);
+  B.foe.hp -= dmg;
+  applyAffixHeal(dmg);
+  /* 超级极品附加：追击 / 爆裂 / 震晕（仅普攻触发，追击本身不再连锁触发） */
+  if (isBasic && foeAlive() && !B._affixProc){
+    B._affixProc = true;
+    var swC = affixSum(S.weapon, "swiftC"), swM = affixSum(S.weapon, "swiftM");
+    var buC = affixSum(S.weapon, "burstC"), buM = affixSum(S.weapon, "burstM");
+    var stC = affixSum(S.weapon, "stunC");
+    if (swC > 0 && Math.random() < swC){
+      var d2 = Math.max(1, Math.round(totalAtk() * swM * rnd(0.9, 1.1)));
+      B.foe.hp -= d2; applyAffixHeal(d2);
+      floater("追击 -" + d2, "#ffd94e", "foe", "skill");
+      logLine("✦ 附加效果「追击」追加一击：" + d2 + " 点伤害", "good");
+    }
+    if (foeAlive() && buC > 0 && Math.random() < buC){
+      var d3 = Math.max(1, Math.round(totalAtk() * buM * rnd(0.9, 1.1)));
+      B.foe.hp -= d3; applyAffixHeal(d3);
+      floater("爆裂 -" + d3, "#ff7a2a", "foe", "skill");
+      spawnBurst("#ffd94e", $("foe-fig"), 10, 1.3);
+      logLine("✦ 附加效果「爆裂」触发：" + d3 + " 点额外伤害", "good");
+    }
+    if (foeAlive() && stC > 0 && Math.random() < stC){
+      B.foeStatus = { kind:"freeze", t:1, label:"震晕" };
+      logLine("✦ 附加效果「震晕」：敌人 1 秒内无法攻击！", "good");
+    }
+    B._affixProc = false;
+  }
+  /* 攻击动作：近战武器冲刺挥砍，法杖/扇发射投射物 */
+  var ranged = (S.weapon.type === "staff" || S.weapon.type === "fan");
+  attackAnim($("hero-fig"), ranged);
+  var col = (fxKey && SKILL_FX_COLORS[fxKey]) ? SKILL_FX_COLORS[fxKey]
+    : (S.weapon.el !== "none" ? ELEMENTS[S.weapon.el].color : "#ffe9a8");
+  var foeEl = $("foe-fig");
+  if (ranged) spawnProjectile(col, $("hero-fig"), foeEl, false, 60);
+  var big = crit || !!fxKey;
+  setTimeout(function(){
+    spawnSlash(col, foeEl, big);
+    spawnBurst(col, foeEl, crit ? 10 : 6, crit ? 1.2 : 0.9);
+    hurtAnim(foeEl);
+    if (crit) arenaShake(false);
+  }, 130);
+  floater((crit ? "暴击 " : "") + "-" + dmg, crit ? "#ffd94e" : (fxKey ? col : "#fff"), "foe", crit ? "crit" : (fxKey ? "skill" : ""));
+  if (label) logLine(label + " 造成 " + dmg + " 点伤害" + (crit ? "（暴击！）" : ""));
+  renderFoe();
+  if (B.foe.hp <= 0) onFoeDead();
+}
+function foeHit(){
+  if (!foeAlive() || B.paused || B.gate) return;
+  if (B.foeStatus && B.foeStatus.kind === "freeze" && B.foeStatus.t > 0) return;
+  var dmg = Math.max(1, Math.round(B.foe.atk * rnd(0.85, 1.15) - S.lv * 0.15));
+  var guard = affixSum(S.weapon, "guard");
+  if (guard > 0) dmg = Math.max(1, Math.round(dmg * (1 - guard)));
+  S.hp -= dmg;
+  /* 怪物攻击动作：近身扑击，蝠/魔类远程吐息 */
+  var rangedFoe = (B.foe.kind === "bat" || B.foe.kind === "imp");
+  attackAnim($("foe-fig"), rangedFoe);
+  if (rangedFoe) spawnProjectile("#c9a0ff", $("foe-fig"), $("hero-fig"), false, 60);
+  var heroEl = $("hero-fig");
+  setTimeout(function(){
+    if (!rangedFoe) spawnSlash("#ffb0a0", heroEl, false);
+    spawnBurst("#ff9a8a", heroEl, 5, 0.8); hurtAnim(heroEl);
+  }, 130);
+  floater("-" + dmg, "#ff9a8a", "hero");
+  renderTop();
+  if (S.hp <= 0) onPlayerDead();
+}
+function onFoeDead(){
+  var foe = B.foe;
+  $("foe-fig").classList.add("dead");
+  S.kills++;
+  var wasBoss = foe.boss;
+  var exp = Math.round((12 + S.stage * 7) * (wasBoss ? 6 : 1) * rnd(0.9, 1.2));
+  var gold = Math.round((6 + S.stage * 3.4) * (wasBoss ? 7 : 1) * rnd(0.85, 1.25));
+  var goldBonus = affixSum(S.weapon, "gold");
+  if (goldBonus > 0) gold = Math.round(gold * (1 + goldBonus));
+  S.gold += gold;
+  logLine("击败 " + foe.name + "！经验 +" + exp + "，金币 +" + gold + (goldBonus > 0 ? "（含附加「鸿运」加成）" : ""), "good");
+  gainExp(exp);
+  if (wasBoss){
+    /* Boss 必出稀有材料：换灵石 + 强化石包 + 高阶宝石，每次都有 */
+    S.swap += 1;
+    var bst = ri(2, 4) + Math.floor(S.stage / 4);
+    S.stones += bst;
+    var bgt = genGem(clamp(1 + Math.floor(S.stage / 4), 1, 4), clamp(2 + Math.floor(S.stage / 3), 2, 5));
+    S.gemBag.push(bgt);
+    logLine("Boss 必出稀有材料：换灵石 +1、强化石 +" + bst + "、宝石「" + bgt.name + "」已放入背包！", "loot");
+    toast("Boss 稀有材料：换灵石+1 · 宝石 " + bgt.name);
+    if (Math.random() < 0.25){ S.swap += 1; logLine("额外掉落：换灵石 +1！", "loot"); }
+  } else {
+    if (Math.random() < 0.30){ var st = ri(1, 2); S.stones += st; logLine("掉落强化石 +" + st, "loot"); }
+    if (Math.random() < 0.06){
+      var gt = genGem(1, clamp(1 + Math.floor(S.stage / 5), 1, 3));
+      S.gemBag.push(gt);
+      logLine("掉落宝石：" + gt.name + "（攻击 +" + gt.atk + "），已放入背包", "loot");
+      toast("获得宝石：" + gt.name);
+    }
+  }
+  B.foe = null;
+  renderTop();
+  var willLoot = Math.random() < (wasBoss ? 1 : 0.16);
+  var lootW = willLoot ? (wasBoss ? genBossWeapon(S.stage + Math.floor(S.lv / 6)) : genWeapon(S.stage + Math.floor(S.lv / 6), false)) : null;
+  var continueFlow = function(){
+    if (wasBoss){
+      B.killsInStage = 0;
+      var clearedStage = S.stage;
+      if (S.stage === S.maxStage){
+        S.cleared = Math.max(S.cleared, Math.min(S.stage, STAGES.length));
+        S.maxStage = S.stage + 1;
+        logLine("第 " + clearedStage + " 关通关！已解锁第 " + S.maxStage + " 关。", "good");
+        var sd = stageData(clearedStage);
+        playDialogue(sd.post, function(){
+          if (clearedStage < STAGES.length){ selectStage(clearedStage + 1); }
+          else { B.paused = false; spawnFoe(); renderTop(); }
+        });
+      } else {
+        nextEncounter();
+      }
+    } else {
+      B.killsInStage++;
+      nextEncounter();
+    }
+    renderTop();
+  };
+  if (lootW) setTimeout(function(){ resolveDrop(lootW, wasBoss); continueFlow(); }, 380);
+  else setTimeout(continueFlow, wasBoss ? 500 : 550);
+}
+function onPlayerDead(){
+  if (S.idle){
+    S.hp = maxHp();
+    B.killsInStage = 0;
+    logLine("战败……阿烬把沈砚拖回安全处，伤势恢复，挂机自动重新挑战本关（不掉级、不掉装备）。", "bad");
+    spawnFoe();
+    renderTop();
+    return;
+  }
+  B.paused = true;
+  S.hp = maxHp();
+  B.killsInStage = 0;
+  showMsg("战败了", "沈砚被 " + (B.foe ? B.foe.name : "敌人") + " 击倒，阿烬把他拖回了安全处。伤势已经恢复——<b>不掉级、不掉装备</b>，可以先回前面的关卡刷武器和材料，变强了再来。<br /><br />小提示：强化武器、镶嵌宝石、喝药水，都能让你更稳。");
+  logLine("战败……恢复后重新挑战本关。", "bad");
+  spawnFoe();
+  renderTop();
+}
+function nextStep(){ if (!B.foe) spawnFoe(); renderTop(); }
+function gainExp(n){
+  if (S.lv >= 100) return;
+  S.exp += n;
+  while (S.lv < 100 && S.exp >= expNeed()){
+    S.exp -= expNeed(); S.lv++;
+    S.hp = maxHp();
+    logLine("升级！当前等级 Lv." + S.lv + "，生命回满，攻击提升。", "good");
+    toast("升级！Lv." + S.lv);
+    if (S.lv === 10) setTimeout(function(){ showMsg("属性锁定", "你已达到 <b>10 级</b>：人物属性「" + ELEMENTS[S.element].name + "」从现在起<b>锁定</b>，不能再免费切换。<br />之后想换属性，需要凑齐 <b>3 颗换灵石</b>（Boss 掉落、等级奖励可得）。"); }, 300);
+    if (S.lv % 10 === 0){
+      var g = genGem(clamp(S.lv / 20, 1, 4), clamp(2 + S.lv / 20, 2, 5));
+      S.gemBag.push(g); S.swap += 1; var bonus = S.lv * 30; S.gold += bonus;
+      setTimeout(function(){ showMsg("等级奖励 · " + S.lv + " 级", "达到 " + S.lv + " 级，获得里程碑奖励：<br />✦ 宝石「" + g.name + "」（攻击 +" + g.atk + "）已放入背包<br />✦ 换灵石 +1<br />✦ 金币 +" + bonus); }, 350);
+    }
+  }
+}
+function selectStage(n){
+  switchTab("battle");
+  S.stage = n; B.killsInStage = 0; B.skillCd = 0; B.foe = null;
+  var sd = stageData(n);
+  $("foe-fig").classList.remove("dead");
+  renderTop();
+  if (sd.pre && n === S.maxStage && S.cleared < n){
+    playDialogue(sd.pre, function(){ spawnFoe(); showGate("stage"); renderTop(); });
+  } else {
+    spawnFoe(); showGate("stage"); renderTop();
+  }
+}
+
+/* ============ 开始闸门：每关先调属性再开打 ============ */
+function updateGateEl(){
+  var eb = $("sg-element");
+  eb.textContent = "当前属性：" + ELEMENTS[S.element].name;
+  eb.className = "el-badge " + ELEMENTS[S.element].cls;
+  $("sg-reroll-info").textContent = S.lv < 10 ? "10 级前可免费随机切换属性" : "属性已锁定：切换需 3 颗换灵石（现有 " + S.swap + "）";
+  $("sg-weapon").textContent = "当前武器：" + S.weapon.name + " Lv." + weaponLv(S.weapon) + (S.weapon.enh > 0 ? " +" + S.weapon.enh : "") + (isSuperPremium(S.weapon) ? "（超级极品）" : "") + " · 总攻击 " + fmt(totalAtk());
+}
+function showGate(kind){
+  if (S.idle){ B.gate = null; B.paused = false; return; }
+  B.gate = kind; B.paused = true;
+  var sd = stageData(S.stage);
+  if (kind === "boss"){
+    $("sg-kicker").textContent = "第 " + S.stage + " 关 · BOSS 战";
+    $("sg-title").textContent = sd.boss;
+    $("sg-desc").textContent = "小怪已经清完，Boss 就在眼前。开打前把属性、强化、宝石和药水都准备好——Boss 必掉武器 + 必出稀有材料（换灵石、强化石、高阶宝石）" + (S.stage >= 8 ? "；本关是后期 Boss，必出极品档武器，还有机会爆至强武器 / 超级极品！" : (S.stage >= 7 ? "；本关起 Boss 必出史诗以上极品武器！" : "。"));
+    $("btn-start").textContent = "⚔ 挑战 Boss";
+  } else {
+    $("sg-kicker").textContent = "第 " + S.stage + " 关";
+    $("sg-title").textContent = sd.name;
+    $("sg-desc").textContent = "本关出没：" + sd.mons.join("、") + "；守关 Boss：" + sd.boss + "。战斗还没开始，先调好属性和装备再点开始。";
+    $("btn-start").textContent = "⚔ 开始闯关";
+  }
+  updateGateEl();
+  $("arena").classList.add("gated");
+  $("start-gate").classList.add("open");
+  renderSkillBtn();
+}
+function hideGate(){
+  B.gate = null;
+  $("arena").classList.remove("gated");
+  $("start-gate").classList.remove("open");
+}
+function nextEncounter(){
+  if (B.foe) return;
+  spawnFoe();
+  if (B.killsInStage >= B.needKills) showGate("boss");
+  else if (!$("msg-overlay").classList.contains("open")) B.paused = false;
+  renderTop();
+}
+$("btn-start").onclick = function(){
+  var wasBoss = B.gate === "boss";
+  hideGate(); B.paused = false;
+  logLine(wasBoss ? "挑战 Boss：" + (B.foe ? B.foe.name : "") + "！" : "第 " + S.stage + " 关，开始闯关！", wasBoss ? "bad" : "good");
+  renderTop();
+};
+$("sg-go-hero").onclick = function(){ switchTab("hero"); };
+$("sg-go-weapon").onclick = function(){ switchTab("weapon"); };
+$("sg-reroll").onclick = function(){ doReroll(); if (B.gate) updateGateEl(); };
+
+/* ============ 技能 ============ */
+function useSkill(){
+  var w = S.weapon; if (!w.skill || B.skillCd > 0 || !foeAlive() || B.paused || B.gate) return;
+  var sk = w.skill;
+  B.skillCd = Math.max(3, sk.cd - affixSum(S.weapon, "cd"));
+  var boost = resonance() && (sk.el === S.element || sk.el === "any") ? 1.5 : 1;
+  var base = totalAtk();
+  if (sk.key === "combo"){
+    var hits = 0;
+    var iv = setInterval(function(){
+      if (!foeAlive()){ clearInterval(iv); return; }
+      playerHit(0.85 * boost, hits === 0 ? "✦ 疾风连斩" : null, "combo");
+      if (++hits >= 3) clearInterval(iv);
+    }, 160);
+  } else if (sk.key === "flame"){
+    playerHit(2.2 * boost, "✦ 烈焰冲击", "flame");
+    if (foeAlive()) B.foeStatus = { kind:"burn", t:3, dps: base * 0.30 * boost, label:"燃烧" };
+  } else if (sk.key === "frost"){
+    playerHit(1.8 * boost, "✦ 极寒新星", "frost");
+    if (foeAlive()){ B.foeStatus = { kind:"freeze", t:2 * boost, label:"冻结" }; logLine("敌人被冻结 " + (2 * boost).toFixed(1) + " 秒！", "good"); }
+  } else if (sk.key === "holy"){
+    playerHit(2.0 * boost, "✦ 圣光审判", "holy");
+    var heal = Math.round(maxHp() * 0.15 * boost);
+    S.hp = Math.min(maxHp(), S.hp + heal);
+    floater("+" + heal, "#8be08b", "hero", "heal");
+    logLine("圣光回复生命 +" + heal, "good");
+  } else if (sk.key === "venom"){
+    playerHit(1.5 * boost, "✦ 剧毒爆发", "venom");
+    if (foeAlive()) B.foeStatus = { kind:"poison", t:4, dps: base * 0.40 * boost, label:"中毒" };
+  } else if (sk.key === "drain"){
+    var before = B.foe ? B.foe.hp : 0;
+    playerHit(1.9 * boost, "✦ 噬血狂宴", "drain");
+    var dealt = Math.max(0, before - (B.foe ? B.foe.hp : 0));
+    var heal2 = Math.round(dealt * 0.6 * (boost > 1 ? 1.25 : 1));
+    if (heal2 > 0){ S.hp = Math.min(maxHp(), S.hp + heal2); floater("+" + heal2, "#8be08b", "hero", "heal"); logLine("吸血回复 +" + heal2, "good"); }
+  } else if (sk.key === "crush"){
+    playerHit(3.2 * boost, "✦ 破军一击", "crush");
+  }
+  setTimeout(function(){ skillFX(sk.key); }, 150);
+  renderFoe(); renderTop();
+}
+
+/* ============ 强化 / 属性 / 补给 ============ */
+function enhCost(){
+  var e = S.weapon.enh;
+  return { gold: Math.round(34 * Math.pow(e + 1, 1.65)), stones: 1 + Math.floor(e / 3), rate: e < 5 ? 100 : Math.max(25, 100 - (e - 4) * 11) };
+}
+$("btn-enhance").onclick = function(){
+  var w = S.weapon; if (w.enh >= 15) return;
+  var c = enhCost();
+  if (S.gold < c.gold || S.stones < c.stones){ toast("材料不足：需要 " + fmt(c.gold) + " 金币 + " + c.stones + " 强化石"); return; }
+  S.gold -= c.gold; S.stones -= c.stones;
+  if (Math.random() * 100 < c.rate){
+    w.enh++;
+    logLine("强化成功！" + w.name + " → +" + w.enh + (w.enh >= 10 ? "，剑身光芒大盛！" : w.enh >= 6 ? "，剑身泛起耀眼光辉。" : w.enh >= 3 ? "，剑身开始发光。" : ""), "good");
+    toast("强化成功 → +" + w.enh);
+  } else {
+    logLine("强化失败……材料已消耗，但武器等级不下降。再接再厉。", "bad");
+    toast("强化失败（不掉级）");
+  }
+  renderTop();
+};
+function doReroll(){
+  if (S.lv >= 10){
+    if (S.swap < 3){ toast("换灵石不足：需要 3 颗，现有 " + S.swap + "（打 Boss 掉落）"); return; }
+    S.swap -= 3;
+  }
+  var old = S.element;
+  var pool = EL_KEYS.filter(function(e){ return e !== old; });
+  S.element = pick(pool);
+  logLine("属性由「" + ELEMENTS[old].name + "」变为「" + ELEMENTS[S.element].name + "」" + (S.lv >= 10 ? "（消耗换灵石 ×3）" : "（10 级前免费）"), "good");
+  toast("新属性：" + ELEMENTS[S.element].name);
+  $("hero-fig-in").innerHTML = heroSVG();
+  $("hero-portrait").innerHTML = heroSVG();
+  renderTop();
+}
+$("btn-reroll").onclick = function(){ doReroll(); };
+$("btn-potion").onclick = function(){
+  if (S.potions <= 0){ toast("没有药水了，去「背包」页购买（50 金币）"); return; }
+  if (S.hp >= maxHp()){ toast("生命已满"); return; }
+  S.potions--;
+  var heal = Math.round(maxHp() * 0.45);
+  S.hp = Math.min(maxHp(), S.hp + heal);
+  floater("+" + heal, "#8be08b", "hero", "heal");
+  logLine("使用药水，回复生命 +" + heal, "good");
+  renderTop();
+};
+$("btn-buy-potion").onclick = function(){
+  if (S.gold < 50){ toast("金币不足"); return; }
+  S.gold -= 50; S.potions++;
+  logLine("购买药水 ×1（现有 " + S.potions + "）");
+  renderTop();
+};
+$("btn-attack").onclick = function(){ playerHit(1, null); };
+$("btn-skill").onclick = useSkill;
+$("btn-auto").onclick = function(){
+  S.auto = !S.auto;
+  $("btn-auto").textContent = "自动战斗：" + (S.auto ? "开" : "关");
+  $("btn-auto").className = S.auto ? "primary" : "";
+  logLine(S.auto ? "自动战斗开启，沈砚会自己出剑；你可以专心管装备。" : "自动战斗关闭。");
+};
+$("btn-idle").onclick = function(){
+  S.idle = !S.idle;
+  $("btn-idle").textContent = "挂机：" + (S.idle ? "开" : "关");
+  $("btn-idle").className = S.idle ? "primary" : "";
+  if (S.idle){
+    logLine("挂机开启：自动开战、自动攻击与放技能、低血量自动喝药、战败自动重来、通关自动前往下一关；掉落里比当前装备好的进包裹，不如的直接熔炼。", "good");
+    toast("挂机已开启，放着就能刷");
+    if (B.gate){ hideGate(); B.paused = false; }
+    if ($("dlg-overlay").classList.contains("open")){ dlgQueue = []; dlgStep._total = 0; dlgStep(); }
+    if ($("msg-overlay").classList.contains("open")){ $("msg-overlay").classList.remove("open"); B.paused = false; }
+    if (!B.foe) nextEncounter();
+    renderTop();
+  } else {
+    logLine("挂机关闭，回到手动闯关。");
+  }
+};
+$("btn-smelt-all").onclick = function(){
+  if (!S.weaponBag.length) return;
+  var n = S.weaponBag.length, g = 0;
+  S.weaponBag.forEach(function(w){ g += smeltGold(w); });
+  S.weaponBag = [];
+  S.gold += g;
+  logLine("一键分解：包裹里 " + n + " 把武器全部熔炼 → 金币 +" + g, "loot");
+  toast("一键分解 " + n + " 把武器，金币 +" + g);
+  renderTop();
+};
+$("btn-story").onclick = function(){ playDialogue(STAGES[0].pre, null); };
+
+/* ============ 存档码：导出 / 复制 / 导入 ============ */
+var SAVE_PREFIX = "YJCG1:";
+function saveChecksum(str){
+  var h = 5381;
+  for (var i = 0; i < str.length; i++){ h = ((h << 5) + h + str.charCodeAt(i)) >>> 0; }
+  return ("00000000" + h.toString(16)).slice(-8);
+}
+function saveStatus(msg, ok){
+  var el = $("save-status");
+  if (!el) return;
+  el.textContent = msg;
+  el.className = "save-status " + (ok ? "ok" : "err");
+}
+function collectSaveData(){
+  return {
+    v: 1,
+    lv: S.lv, exp: S.exp, hp: S.hp,
+    gold: S.gold, stones: S.stones, swap: S.swap, potions: S.potions,
+    element: S.element,
+    weapon: JSON.parse(JSON.stringify(S.weapon)),
+    gemBag: JSON.parse(JSON.stringify(S.gemBag || [])),
+    weaponBag: JSON.parse(JSON.stringify(S.weaponBag || [])),
+    discovered: JSON.parse(JSON.stringify(S.discovered || {})),
+    ults: JSON.parse(JSON.stringify(S.ults || {})),
+    stage: S.stage, maxStage: S.maxStage, cleared: S.cleared, kills: S.kills,
+    uid: uid
+  };
+}
+function encodeSaveCode(){
+  var json = JSON.stringify(collectSaveData());
+  var b64 = btoa(unescape(encodeURIComponent(json)));
+  return SAVE_PREFIX + b64 + "." + saveChecksum(b64);
+}
+/* 导入字符串严格校验：游戏内武器/宝石/技能/词缀名全部由固定词库生成，
+   含尖括号、引号等 HTML 特殊字符或对不上词库的名字一律判无效，防止他人构造的存档码注入标记。 */
+function isSafeGameName(s){
+  return typeof s === "string" && s.length > 0 && s.length <= 40 && !/[<>&"'`\\\u0000-\u001f]/.test(s);
+}
+function knownAffixByKey(k){
+  var a = affixByKey(k);
+  if (a) return a;
+  for (var t in ULTIMATES){ if (ULTIMATES[t].sig && ULTIMATES[t].sig.key === k) return ULTIMATES[t].sig; }
+  return null;
+}
+function isValidAffix(a){
+  if (!a || typeof a !== "object" || typeof a.key !== "string") return false;
+  var def = knownAffixByKey(a.key);
+  if (!def) return false;
+  if (a.name !== def.name || a.desc !== def.desc) return false;
+  var fields = ["ls","crit","critDmg","swiftC","swiftM","burstC","burstM","boss","guard","cd","gold","stunC"];
+  for (var i = 0; i < fields.length; i++){ if (a[fields[i]] !== undefined && typeof a[fields[i]] !== "number") return false; }
+  return true;
+}
+function isValidGem(g){
+  if (!g || typeof g !== "object") return false;
+  if (typeof g.tier !== "number" || g.tier < 1 || g.tier > 5 || Math.floor(g.tier) !== g.tier) return false;
+  if (typeof g.atk !== "number" || typeof g.el !== "string" || !ELEMENTS.hasOwnProperty(g.el)) return false;
+  if (g.crit !== undefined && typeof g.crit !== "number") return false;
+  /* 宝石名只能是游戏生成的固定格式：（属性纹|无瑕）宝石·Ⅰ~Ⅴ阶，且与属性/阶数对得上 */
+  var expect = (g.el === "none" ? "无瑕" : ELEMENTS[g.el].name + "纹") + "宝石·" + ["Ⅰ","Ⅱ","Ⅲ","Ⅳ","Ⅴ"][g.tier - 1] + "阶";
+  if (g.name !== expect) return false;
+  return true;
+}
+function isValidWeapon(w){
+  if (!w || typeof w !== "object") return false;
+  if (!isSafeGameName(w.name)) return false;
+  var typeDef = null;
+  for (var ti = 0; ti < WTYPES.length; ti++){ if (WTYPES[ti].key === w.type) typeDef = WTYPES[ti]; }
+  if (!typeDef || w.typeName !== typeDef.name) return false;
+  if (typeof w.el !== "string" || !ELEMENTS.hasOwnProperty(w.el)) return false;
+  if (typeof w.rarity !== "number" || w.rarity < 0 || w.rarity >= RARITIES.length || Math.floor(w.rarity) !== w.rarity) return false;
+  if (typeof w.baseAtk !== "number" || typeof w.enh !== "number" || w.enh < 0 || w.enh > 15) return false;
+  if (w.wlv !== undefined && (typeof w.wlv !== "number" || w.wlv < 1 || w.wlv > 100)) return false;
+  if (!Array.isArray(w.gems) || w.gems.length > RARITIES[w.rarity].sockets) return false;
+  for (var i = 0; i < w.gems.length; i++){ if (w.gems[i] !== null && !isValidGem(w.gems[i])) return false; }
+  if (w.skill !== null && w.skill !== undefined){
+    /* 技能必须与技能词库中的条目逐字段一致 */
+    var skDef = null;
+    for (var si = 0; si < SKILLS.length; si++){ if (SKILLS[si].key === w.skill.key) skDef = SKILLS[si]; }
+    if (!skDef) return false;
+    if (w.skill.name !== skDef.name || w.skill.cd !== skDef.cd || w.skill.desc !== skDef.desc || w.skill.el !== skDef.el) return false;
+  }
+  if (w.affixes !== undefined){
+    if (!Array.isArray(w.affixes)) return false;
+    for (var ai = 0; ai < w.affixes.length; ai++){ if (!isValidAffix(w.affixes[ai])) return false; }
+  }
+  if (w.affix !== undefined && w.affix !== null && !isValidAffix(w.affix)) return false;
+  if (w.isUltimate){
+    var ultDef = ULTIMATES[w.type];
+    if (!ultDef || w.name !== ultDef.name) return false;
+  }
+  return true;
+}
+function parseSaveCode(raw){
+  if (!raw || typeof raw !== "string") return null;
+  var code = raw.replace(/\s+/g, "");
+  if (code.indexOf(SAVE_PREFIX) !== 0) return null;
+  var body = code.slice(SAVE_PREFIX.length);
+  var dot = body.lastIndexOf(".");
+  if (dot < 1) return null;
+  var b64 = body.slice(0, dot), chk = body.slice(dot + 1);
+  if (!b64 || chk !== saveChecksum(b64)) return null;
+  var data;
+  try {
+    var json = decodeURIComponent(escape(atob(b64)));
+    data = JSON.parse(json);
+  } catch (e) { return null; }
+  if (!data || typeof data !== "object" || data.v !== 1) return null;
+  /* 必备字段与类型校验：缺一不可，码不对直接判无效 */
+  if (typeof data.lv !== "number" || data.lv < 1 || data.lv > 100) return null;
+  if (typeof data.gold !== "number" || typeof data.stones !== "number" || typeof data.swap !== "number" || typeof data.potions !== "number") return null;
+  if (typeof data.element !== "string" || EL_KEYS.indexOf(data.element) < 0) return null;
+  if (!isValidWeapon(data.weapon)) return null;
+  if (!Array.isArray(data.gemBag) || !data.gemBag.every(isValidGem)) return null;
+  if (!Array.isArray(data.weaponBag) || !data.weaponBag.every(isValidWeapon)) return null;
+  if (!data.discovered || typeof data.discovered !== "object" || Array.isArray(data.discovered)) return null;
+  for (var dk in data.discovered){
+    if (!/^([0-5])\|(sword|blade|staff|hammer|fan)\|(fire|ice|light|poison|none)$/.test(dk) || data.discovered[dk] !== true) return null;
+  }
+  if (!data.ults || typeof data.ults !== "object" || Array.isArray(data.ults)) return null;
+  for (var uk in data.ults){
+    var ultOk = false;
+    for (var ut = 0; ut < WTYPES.length; ut++){ if (WTYPES[ut].key === uk) ultOk = true; }
+    if (!ultOk || data.ults[uk] !== true) return null;
+  }
+  if (typeof data.stage !== "number" || data.stage < 1 || typeof data.maxStage !== "number" || data.maxStage < 1) return null;
+  if (typeof data.cleared !== "number" || typeof data.kills !== "number") return null;
+  return data;
+}
+function applySaveData(data){
+  S.lv = Math.floor(data.lv);
+  S.exp = typeof data.exp === "number" && data.exp >= 0 ? data.exp : 0;
+  S.gold = Math.max(0, Math.floor(data.gold));
+  S.stones = Math.max(0, Math.floor(data.stones));
+  S.swap = Math.max(0, Math.floor(data.swap));
+  S.potions = Math.max(0, Math.floor(data.potions));
+  S.element = data.element;
+  S.weapon = data.weapon;
+  if (typeof S.weapon.wlv !== "number") S.weapon.wlv = (typeof S.weapon.stageLv === "number" ? S.weapon.stageLv : 1);
+  S.gemBag = data.gemBag;
+  S.weaponBag = data.weaponBag;
+  S.discovered = data.discovered;
+  S.ults = data.ults;
+  S.stage = Math.floor(data.stage);
+  S.maxStage = Math.max(Math.floor(data.maxStage), S.stage);
+  S.cleared = Math.max(0, Math.floor(data.cleared));
+  S.kills = Math.max(0, Math.floor(data.kills));
+  S.hp = (typeof data.hp === "number" && data.hp > 0) ? Math.min(data.hp, maxHp()) : maxHp();
+  /* uid 续上，避免新掉落与旧武器/宝石 id 撞号 */
+  var maxId = typeof data.uid === "number" ? data.uid : 1;
+  [S.weapon].concat(S.weaponBag).forEach(function(w){
+    if (w && typeof w.id === "number") maxId = Math.max(maxId, w.id + 1);
+    if (w && Array.isArray(w.gems)) w.gems.forEach(function(g){ if (g && typeof g.id === "number") maxId = Math.max(maxId, g.id + 1); });
+  });
+  S.gemBag.forEach(function(g){ if (g && typeof g.id === "number") maxId = Math.max(maxId, g.id + 1); });
+  uid = Math.max(uid, maxId);
+  /* 停掉挂机/自动与一切进行中的战斗状态，按导入的关卡重新开局 */
+  S.auto = false; S.idle = false;
+  $("btn-auto").textContent = "自动战斗：关"; $("btn-auto").className = "";
+  $("btn-idle").textContent = "挂机：关"; $("btn-idle").className = "";
+  B.foe = null; B.killsInStage = 0; B.skillCd = 0; B.foeStatus = null; B.gate = null; B.paused = true;
+  pendingLoot = null; pendingAfterBoss = null; dlgQueue = []; dlgCb = null;
+  $("loot-overlay").classList.remove("open");
+  $("msg-overlay").classList.remove("open");
+  $("dlg-overlay").classList.remove("open");
+  hideGate();
+  $("foe-fig").classList.remove("dead");
+  $("hero-fig-in").innerHTML = heroSVG();
+  $("hero-portrait").innerHTML = heroSVG();
+  renderTop(); renderCodex();
+  spawnFoe(); showGate("stage"); renderTop();
+}
+$("btn-export-save").onclick = function(){
+  var code = encodeSaveCode();
+  var ta = $("save-code");
+  ta.value = code;
+  ta.focus(); ta.select();
+  saveStatus("存档码已生成（共 " + code.length + " 个字符），点「一键复制」复制下来保存好。", true);
+  logLine("已导出存档码：Lv." + S.lv + " · 第 " + S.stage + " 关 · 武器「" + S.weapon.name + "」。", "good");
+};
+$("btn-copy-save").onclick = function(){
+  var ta = $("save-code");
+  var code = (ta.value || "").replace(/\s+/g, "");
+  if (!code){
+    code = encodeSaveCode();
+    ta.value = code;
+  }
+  function done(){ saveStatus("已复制到剪贴板，去微信收藏或备忘录里粘贴保存吧。", true); toast("存档码已复制"); }
+  function fallback(){
+    ta.focus(); ta.select();
+    try {
+      if (document.execCommand("copy")){ done(); return; }
+    } catch (e) {}
+    saveStatus("自动复制没成功：存档码已全选，长按或按 Ctrl+C 手动复制。", false);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(code).then(done, fallback);
+  } else { fallback(); }
+};
+$("btn-import-save").onclick = function(){
+  var raw = $("save-code").value || "";
+  var data = parseSaveCode(raw);
+  if (!data){
+    saveStatus("存档码无效", false);
+    toast("存档码无效");
+    showMsg("存档码无效", "这串码没能通过校验，进度没有被改动。请确认：<br />· 是从本游戏「导出存档」生成的完整存档码，没有漏复制或多删字符；<br />· 粘贴时没有混入多余文字。<br /><br />复制完整存档码后重新粘贴再试一次。");
+    return;
+  }
+  applySaveData(data);
+  switchTab("battle");
+  saveStatus("导入成功：已恢复到 Lv." + S.lv + " · 第 " + S.stage + " 关，武器「" + S.weapon.name + "」。", true);
+  /* switchTab 会跳到战斗页，把成功提示同步到日志与 toast，避免玩家在背包页看不到状态 */
+  logLine("存档导入成功：Lv." + S.lv + " · 第 " + S.stage + " 关 · 金币 " + fmt(S.gold) + " · 武器「" + S.weapon.name + "」。", "good");
+  toast("导入成功，已恢复全部进度");
+};
+
+/* ============ 装备图鉴渲染 ============ */
+function renderCodex(){
+  if (!$("codex-progress")) return;
+  var seen = 0, totalCombos = RARITIES.length * WTYPES.length * 5;
+  for (var k in S.discovered) if (S.discovered[k]) seen++;
+  var ultSeen = 0; WTYPES.forEach(function(t){ if (S.ults && S.ults[t.key]) ultSeen++; });
+  $("codex-progress").innerHTML = '<div class="resonance">图鉴收集：<b>' + seen + " / " + totalCombos + "</b> 种组合已点亮 · 至强武器 <b>" + ultSeen + " / 5</b> 已见 · 当前第 " + S.stage + " 关掉率见下表（关卡越深，凡品/精良越少）</div>";
+  var c1 = dropChances(1, false), c6 = dropChances(6, false), c12 = dropChances(12, false);
+  var rows = RARITIES.map(function(r, i){
+    return "<tr><td><span style='color:" + r.color + "'>●</span> " + r.name + "</td><td>×" + r.mult + "</td><td>" + r.sockets + "</td>" +
+      "<td>" + c1[i].toFixed(1) + "%</td><td>" + c6[i].toFixed(1) + "%</td><td>" + c12[i].toFixed(1) + "%</td></tr>";
+  }).join("");
+  $("codex-rarity").innerHTML = '<table class="codex-table"><tr><th>品质</th><th>攻击倍率</th><th>宝石孔</th><th>第1关</th><th>第6关</th><th>第12关</th></tr>' + rows + "</table>" +
+    '<div class="codex-note">Boss 掉率在此基础上整体上移；第 7 关起 Boss 必出史诗以上极品，第 8 关起有概率出至强武器 / 超级极品。凡品从约五成掉率一路降到一成左右——低级装备随关卡推进明显减少。</div>';
+  $("codex-wlv").innerHTML = "每把武器生成时自带等级（1~100）：<b>基础攻击 ≈（6 + 武器等级 × 2.7）× 品质倍率</b>，再叠加强化与宝石。参考：Lv.1 凡品约 9 攻、Lv.10 稀有约 59 攻、Lv.20 传说约 198 攻、Lv.40 神话约 513 攻。关卡越深、品质越高，掉落的武器等级越高；至强武器等级还会额外 +8 起步。超级极品在数值 ×1.25 之外，还带<b>附加效果</b>（吸血、追击、爆裂、暴伤、减伤、技能冷却、金币加成等），换上后战斗中立即生效。";
+  $("codex-ults").innerHTML = WTYPES.map(function(t){
+    var def = ULTIMATES[t.key];
+    var got = !!(S.ults && S.ults[t.key]);
+    var dummy = { type: t.key, typeName: t.name, el: "fire", rarity: 5, enh: 0, gems: [] };
+    return '<div class="codex-cell' + (got ? "" : " locked") + '"><div class="cv">' + weaponSVG(dummy, 70) + "</div><b>" + def.name + "</b><br />" +
+      '<span style="color:var(--ink2)">' + def.sig.name + "：" + def.sig.desc + "</span><br />" +
+      (got ? '<span class="seen">✓ 已见过</span>' : '<span class="unseen">未获得 · 后期 Boss 掉落</span>') + "</div>";
+  }).join("");
+  $("codex-types").innerHTML = WTYPES.map(function(t){
+    var gotType = false;
+    for (var kk in S.discovered){ if (S.discovered[kk] && kk.split("|")[1] === t.key) gotType = true; }
+    var dummy2 = { type: t.key, typeName: t.name, el: S.element, rarity: 2, enh: 0, gems: [] };
+    var note = t.key === "staff" || t.key === "fan" ? "远程施法攻击" : "近战冲刺挥砍";
+    return '<div class="codex-cell' + (gotType ? "" : " locked") + '"><div class="cv">' + weaponSVG(dummy2, 70) + "</div><b>" + t.name + "</b><br /><span style='color:var(--ink2)'>" + note + "</span><br />" + (gotType ? '<span class="seen">✓ 已见过</span>' : '<span class="unseen">未见过</span>') + "</div>";
+  }).join("");
+  $("codex-skills").innerHTML = '<table class="codex-table"><tr><th>技能</th><th>属性</th><th>冷却</th><th>效果</th></tr>' + SKILLS.map(function(s){
+    return "<tr><td>" + s.name + "</td><td>" + (s.el === "any" ? "通用" : ELEMENTS[s.el].name) + "</td><td>" + s.cd + " 秒</td><td style='text-align:left'>" + s.desc + "</td></tr>";
+  }).join("") + "</table>";
+  $("codex-seen").innerHTML = '<table class="codex-table"><tr><th>品质</th><th>已见组合</th><th>进度</th></tr>' + RARITIES.map(function(r, i){
+    var cnt = 0;
+    for (var kk2 in S.discovered){ if (S.discovered[kk2] && parseInt(kk2.split("|")[0], 10) === i) cnt++; }
+    var tot = WTYPES.length * 5;
+    return "<tr><td><span style='color:" + r.color + "'>●</span> " + r.name + "</td><td>" + cnt + " / " + tot + '</td><td><div class="drop-bar"><i style="width:' + Math.round(cnt / tot * 100) + "%; background:" + r.color + '"></i></div></td></tr>';
+  }).join("") + "</table>";
+}
+
+/* ============ 分项卡切换 ============ */
+function switchTab(name){
+  var btns = document.querySelectorAll(".tab-btn");
+  for (var i = 0; i < btns.length; i++) btns[i].classList.toggle("active", btns[i].getAttribute("data-tab") === name);
+  var panels = document.querySelectorAll(".panel");
+  for (var j = 0; j < panels.length; j++) panels[j].classList.toggle("active", panels[j].id === "panel-" + name);
+  window.scrollTo(0, 0);
+  if (name === "codex") renderCodex();
+  if (name === "stages"){
+    setTimeout(function(){ var cur = $("stage-strip").querySelector(".cur"); if (cur) cur.scrollIntoView({ block:"nearest", inline:"nearest" }); }, 30);
+  }
+}
+var tabBtns = document.querySelectorAll(".tab-btn");
+for (var ti = 0; ti < tabBtns.length; ti++){
+  (function(b){ b.onclick = function(){ switchTab(b.getAttribute("data-tab")); }; })(tabBtns[ti]);
+}
+
+/* ============ 主循环 ============ */
+setInterval(function(){
+  if (B.paused) return;
+  /* 挂机托管：技能好了就放，血量低于 35% 自动喝药 */
+  if (S.idle && foeAlive()){
+    if (S.weapon.skill && B.skillCd <= 0) useSkill();
+    if (S.hp < maxHp() * 0.35 && S.potions > 0){
+      S.potions--;
+      var iHeal = Math.round(maxHp() * 0.45);
+      S.hp = Math.min(maxHp(), S.hp + iHeal);
+      floater("+" + iHeal, "#8be08b", "hero", "heal");
+      logLine("挂机自动使用药水，回复生命 +" + iHeal + "（剩余药水 " + S.potions + "）", "good");
+      renderTop();
+    }
+  }
+  if (B.skillCd > 0){ B.skillCd = Math.max(0, B.skillCd - 0.25); renderSkillBtn(); }
+  if (B.foeStatus && foeAlive()){
+    B.foeStatus.t -= 0.25;
+    if ((B.foeStatus.kind === "burn" || B.foeStatus.kind === "poison") && B.foeStatus.t > 0){
+      B.foeStatus.tick = (B.foeStatus.tick || 0) + 0.25;
+      if (B.foeStatus.tick >= 1){
+        B.foeStatus.tick = 0;
+        var d = Math.round(B.foeStatus.dps);
+        B.foe.hp -= d;
+        floater("-" + d, B.foeStatus.kind === "burn" ? "#ff9a3c" : "#8be08b", "foe", "dot");
+        spawnBurst(B.foeStatus.kind === "burn" ? "#ff7a2a" : "#7cc45e", $("foe-fig"), 3, 0.6);
+        if (B.foe.hp <= 0){ renderFoe(); onFoeDead(); }
+      }
+    }
+    if (B.foeStatus && B.foeStatus.t <= 0) B.foeStatus = null;
+    renderFoe();
+  }
+}, 250);
+setInterval(function(){ if (!B.paused && foeAlive() && (S.auto || S.idle)) playerHit(1, null); }, 880);
+setInterval(function(){ if (!B.paused) foeHit(); }, 1250);
+
+/* ============ 初始化 ============ */
+S.hp = maxHp();
+$("hero-fig-in").innerHTML = heroSVG();
+$("hero-portrait").innerHTML = heroSVG();
+renderTop();
+logLine("沈砚在灰烬村的废墟里，捡起了一把断剑……");
+logLine("你的初始属性是「" + ELEMENTS[S.element].name + "」（随机）——10 级前可免费随机切换，先打打看。", "good");
+playDialogue(STAGES[0].pre, function(){ spawnFoe(); showGate("stage"); renderTop(); });
+</script>
+</body>
+</html>
